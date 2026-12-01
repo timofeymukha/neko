@@ -65,9 +65,11 @@ contains
     real(kind=rp), intent(in) :: u(Xh%lx, Xh%ly, Xh%lz, msh%nelv)
 
     call ax_helm_svv_one_sided_lx(w, u, Xh%dx, Xh%dy, Xh%dz, Xh%dxt, Xh%dyt, &
-         Xh%dzt, coef%h1, coef%drdx, coef%drdy, coef%drdz, coef%dsdx, &
-         coef%dsdy, coef%dsdz, coef%dtdx, coef%dtdy, coef%dtdz, &
-         coef%jacinv, Xh%w3, this%svv%h1, this%svv%filter%fh, &
+         Xh%dzt, coef%h1, coef%metrics%drdx, coef%metrics%drdy, &
+         coef%metrics%drdz, coef%metrics%dsdx, &
+         coef%metrics%dsdy, coef%metrics%dsdz, coef%metrics%dtdx, &
+         coef%metrics%dtdy, coef%metrics%dtdz, &
+         coef%metrics%jacinv, Xh%w3, this%svv%h1, this%svv%filter%fh, &
          this%svv%filter%fht, this%svv%direction, this%svv%ident, &
          msh%nelv, Xh%lx)
 

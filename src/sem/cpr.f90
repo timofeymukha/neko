@@ -482,7 +482,7 @@ contains
     suma = 0
     if (space .eq. 'spec') then
        do i = 1, nxyz
-          suma = suma+elemdata(i,1,1)*elemdata(i,1,1)*coef%jac(i,1,1,e)
+          suma = suma+elemdata(i,1,1)*elemdata(i,1,1)*coef%metrics%jac(i,1,1,e)
        end do
     end if
     if (space .eq. 'phys') then

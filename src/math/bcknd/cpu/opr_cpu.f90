@@ -147,27 +147,33 @@ contains
     gdim = c_Xh%msh%gdim
 
     !     this%work1=dw/dy ; this%work2=dv/dz
-    call opr_cpu_dudxyz(work1, u3, c_Xh%drdy, c_Xh%dsdy, c_Xh%dtdy, c_Xh)
+    call opr_cpu_dudxyz(work1, u3, c_Xh%metrics%drdy, c_Xh%metrics%dsdy, &
+         c_Xh%metrics%dtdy, c_Xh)
     if (gdim .eq. 3) then
-       call opr_cpu_dudxyz(work2, u2, c_Xh%drdz, c_Xh%dsdz, &
-            c_Xh%dtdz, c_Xh)
+       call opr_cpu_dudxyz(work2, u2, c_Xh%metrics%drdz, c_Xh%metrics%dsdz, &
+            c_Xh%metrics%dtdz, c_Xh)
        call sub3(w1, work1, work2, n)
     else
        call copy(w1, work1, n)
     end if
     !     this%work1=du/dz ; this%work2=dw/dx
     if (gdim .eq. 3) then
-       call opr_cpu_dudxyz(work1, u1, c_Xh%drdz, c_Xh%dsdz, c_Xh%dtdz, c_Xh)
-       call opr_cpu_dudxyz(work2, u3, c_Xh%drdx, c_Xh%dsdx, c_Xh%dtdx, c_Xh)
+       call opr_cpu_dudxyz(work1, u1, c_Xh%metrics%drdz, c_Xh%metrics%dsdz, &
+            c_Xh%metrics%dtdz, c_Xh)
+       call opr_cpu_dudxyz(work2, u3, c_Xh%metrics%drdx, c_Xh%metrics%dsdx, &
+            c_Xh%metrics%dtdx, c_Xh)
        call sub3(w2, work1, work2, n)
     else
        call rzero(work1, n)
-       call opr_cpu_dudxyz(work2, u3, c_Xh%drdx, c_Xh%dsdx, c_Xh%dtdx, c_Xh)
+       call opr_cpu_dudxyz(work2, u3, c_Xh%metrics%drdx, c_Xh%metrics%dsdx, &
+            c_Xh%metrics%dtdx, c_Xh)
        call sub3(w2, work1, work2, n)
     end if
     !     this%work1=dv/dx ; this%work2=du/dy
-    call opr_cpu_dudxyz(work1, u2, c_Xh%drdx, c_Xh%dsdx, c_Xh%dtdx, c_Xh)
-    call opr_cpu_dudxyz(work2, u1, c_Xh%drdy, c_Xh%dsdy, c_Xh%dtdy, c_Xh)
+    call opr_cpu_dudxyz(work1, u2, c_Xh%metrics%drdx, c_Xh%metrics%dsdx, &
+         c_Xh%metrics%dtdx, c_Xh)
+    call opr_cpu_dudxyz(work2, u1, c_Xh%metrics%drdy, c_Xh%metrics%dsdy, &
+         c_Xh%metrics%dtdy, c_Xh)
     call sub3(w3, work1, work2, n)
     !!    BC dependent, Needs to change if cyclic
 
@@ -197,18 +203,18 @@ contains
           do k = 1, Xh%lz
              do j = 1, Xh%ly
                 do i = 1, Xh%lx
-                   ur = ( u(i,j,k,e)*coef%drdx(i,j,k,e) &
-                        + v(i,j,k,e)*coef%drdy(i,j,k,e) &
-                        + w(i,j,k,e)*coef%drdz(i,j,k,e) ) &
-                        * coef%jacinv(i,j,k,e)
-                   us = ( u(i,j,k,e)*coef%dsdx(i,j,k,e) &
-                        + v(i,j,k,e)*coef%dsdy(i,j,k,e) &
-                        + w(i,j,k,e)*coef%dsdz(i,j,k,e) ) &
-                        * coef%jacinv(i,j,k,e)
-                   ut = ( u(i,j,k,e)*coef%dtdx(i,j,k,e) &
-                        + v(i,j,k,e)*coef%dtdy(i,j,k,e) &
-                        + w(i,j,k,e)*coef%dtdz(i,j,k,e) ) &
-                        * coef%jacinv(i,j,k,e)
+                   ur = ( u(i,j,k,e)*coef%metrics%drdx(i,j,k,e) &
+                        + v(i,j,k,e)*coef%metrics%drdy(i,j,k,e) &
+                        + w(i,j,k,e)*coef%metrics%drdz(i,j,k,e) ) &
+                        * coef%metrics%jacinv(i,j,k,e)
+                   us = ( u(i,j,k,e)*coef%metrics%dsdx(i,j,k,e) &
+                        + v(i,j,k,e)*coef%metrics%dsdy(i,j,k,e) &
+                        + w(i,j,k,e)*coef%metrics%dsdz(i,j,k,e) ) &
+                        * coef%metrics%jacinv(i,j,k,e)
+                   ut = ( u(i,j,k,e)*coef%metrics%dtdx(i,j,k,e) &
+                        + v(i,j,k,e)*coef%metrics%dtdy(i,j,k,e) &
+                        + w(i,j,k,e)*coef%metrics%dtdz(i,j,k,e) ) &
+                        * coef%metrics%jacinv(i,j,k,e)
 
                    cflr = abs(dt*ur*Xh%dr_inv(i))
                    cfls = abs(dt*us*Xh%ds_inv(j))
@@ -227,10 +233,12 @@ contains
        do e = 1, nelv
           do j = 1, Xh%ly
              do i = 1, Xh%lx
-                ur = ( u(i,j,1,e)*coef%drdx(i,j,1,e) &
-                     + v(i,j,1,e)*coef%drdy(i,j,1,e) ) * coef%jacinv(i,j,1,e)
-                us = ( u(i,j,1,e)*coef%dsdx(i,j,1,e) &
-                     + v(i,j,1,e)*coef%dsdy(i,j,1,e) ) * coef%jacinv(i,j,1,e)
+                ur = ( u(i,j,1,e)*coef%metrics%drdx(i,j,1,e) &
+                     + v(i,j,1,e)*coef%metrics%drdy(i,j,1,e) ) &
+                     * coef%metrics%jacinv(i,j,1,e)
+                us = ( u(i,j,1,e)*coef%metrics%dsdx(i,j,1,e) &
+                     + v(i,j,1,e)*coef%metrics%dsdy(i,j,1,e) ) &
+                     * coef%metrics%jacinv(i,j,1,e)
 
                 cflr = abs(dt*ur*Xh%dr_inv(i))
                 cfls = abs(dt*us*Xh%ds_inv(j))

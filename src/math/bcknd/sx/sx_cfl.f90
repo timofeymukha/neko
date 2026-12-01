@@ -47,102 +47,102 @@ contains
     select case (Xh%lx)
     case (14)
        cfl = sx_cfl_lx14(dt, u, v, w, &
-            coef%drdx, coef%dsdx, coef%dtdx, &
-            coef%drdy, coef%dsdy, coef%dtdy, &
-            coef%drdz, coef%dsdz, coef%dtdz, &
+            coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+            coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+            coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
             Xh%dr_inv, Xh%ds_inv, Xh%dt_inv, &
-            coef%jacinv, nelv)
+            coef%metrics%jacinv, nelv)
     case (13)
        cfl = sx_cfl_lx13(dt, u, v, w, &
-            coef%drdx, coef%dsdx, coef%dtdx, &
-            coef%drdy, coef%dsdy, coef%dtdy, &
-            coef%drdz, coef%dsdz, coef%dtdz, &
+            coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+            coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+            coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
             Xh%dr_inv, Xh%ds_inv, Xh%dt_inv, &
-            coef%jacinv, nelv)
+            coef%metrics%jacinv, nelv)
     case (12)
        cfl = sx_cfl_lx12(dt, u, v, w, &
-            coef%drdx, coef%dsdx, coef%dtdx, &
-            coef%drdy, coef%dsdy, coef%dtdy, &
-            coef%drdz, coef%dsdz, coef%dtdz, &
+            coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+            coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+            coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
             Xh%dr_inv, Xh%ds_inv, Xh%dt_inv, &
-            coef%jacinv, nelv)
+            coef%metrics%jacinv, nelv)
     case (11)
        cfl = sx_cfl_lx11(dt, u, v, w, &
-            coef%drdx, coef%dsdx, coef%dtdx, &
-            coef%drdy, coef%dsdy, coef%dtdy, &
-            coef%drdz, coef%dsdz, coef%dtdz, &
+            coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+            coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+            coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
             Xh%dr_inv, Xh%ds_inv, Xh%dt_inv, &
-            coef%jacinv, nelv)
+            coef%metrics%jacinv, nelv)
     case (10)
        cfl = sx_cfl_lx10(dt, u, v, w, &
-            coef%drdx, coef%dsdx, coef%dtdx, &
-            coef%drdy, coef%dsdy, coef%dtdy, &
-            coef%drdz, coef%dsdz, coef%dtdz, &
+            coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+            coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+            coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
             Xh%dr_inv, Xh%ds_inv, Xh%dt_inv, &
-            coef%jacinv, nelv)
+            coef%metrics%jacinv, nelv)
     case (9)
        cfl = sx_cfl_lx9(dt, u, v, w, &
-            coef%drdx, coef%dsdx, coef%dtdx, &
-            coef%drdy, coef%dsdy, coef%dtdy, &
-            coef%drdz, coef%dsdz, coef%dtdz, &
+            coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+            coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+            coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
             Xh%dr_inv, Xh%ds_inv, Xh%dt_inv, &
-            coef%jacinv, nelv)
+            coef%metrics%jacinv, nelv)
     case (8)
        cfl = sx_cfl_lx8(dt, u, v, w, &
-            coef%drdx, coef%dsdx, coef%dtdx, &
-            coef%drdy, coef%dsdy, coef%dtdy, &
-            coef%drdz, coef%dsdz, coef%dtdz, &
+            coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+            coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+            coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
             Xh%dr_inv, Xh%ds_inv, Xh%dt_inv, &
-            coef%jacinv, nelv)
+            coef%metrics%jacinv, nelv)
     case (7)
        cfl = sx_cfl_lx7(dt, u, v, w, &
-            coef%drdx, coef%dsdx, coef%dtdx, &
-            coef%drdy, coef%dsdy, coef%dtdy, &
-            coef%drdz, coef%dsdz, coef%dtdz, &
+            coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+            coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+            coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
             Xh%dr_inv, Xh%ds_inv, Xh%dt_inv, &
-            coef%jacinv, nelv)
+            coef%metrics%jacinv, nelv)
     case (6)
        cfl = sx_cfl_lx6(dt, u, v, w, &
-            coef%drdx, coef%dsdx, coef%dtdx, &
-            coef%drdy, coef%dsdy, coef%dtdy, &
-            coef%drdz, coef%dsdz, coef%dtdz, &
+            coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+            coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+            coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
             Xh%dr_inv, Xh%ds_inv, Xh%dt_inv, &
-            coef%jacinv, nelv)
+            coef%metrics%jacinv, nelv)
     case (5)
        cfl = sx_cfl_lx5(dt, u, v, w, &
-            coef%drdx, coef%dsdx, coef%dtdx, &
-            coef%drdy, coef%dsdy, coef%dtdy, &
-            coef%drdz, coef%dsdz, coef%dtdz, &
+            coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+            coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+            coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
             Xh%dr_inv, Xh%ds_inv, Xh%dt_inv, &
-            coef%jacinv, nelv)
+            coef%metrics%jacinv, nelv)
     case (4)
        cfl = sx_cfl_lx4(dt, u, v, w, &
-            coef%drdx, coef%dsdx, coef%dtdx, &
-            coef%drdy, coef%dsdy, coef%dtdy, &
-            coef%drdz, coef%dsdz, coef%dtdz, &
+            coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+            coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+            coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
             Xh%dr_inv, Xh%ds_inv, Xh%dt_inv, &
-            coef%jacinv, nelv)
+            coef%metrics%jacinv, nelv)
     case (3)
        cfl = sx_cfl_lx3(dt, u, v, w, &
-            coef%drdx, coef%dsdx, coef%dtdx, &
-            coef%drdy, coef%dsdy, coef%dtdy, &
-            coef%drdz, coef%dsdz, coef%dtdz, &
+            coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+            coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+            coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
             Xh%dr_inv, Xh%ds_inv, Xh%dt_inv, &
-            coef%jacinv, nelv)
+            coef%metrics%jacinv, nelv)
     case (2)
        cfl = sx_cfl_lx2(dt, u, v, w, &
-            coef%drdx, coef%dsdx, coef%dtdx, &
-            coef%drdy, coef%dsdy, coef%dtdy, &
-            coef%drdz, coef%dsdz, coef%dtdz, &
+            coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+            coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+            coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
             Xh%dr_inv, Xh%ds_inv, Xh%dt_inv, &
-            coef%jacinv, nelv)
+            coef%metrics%jacinv, nelv)
     case default
        cfl = sx_cfl_lx(dt, u, v, w, &
-            coef%drdx, coef%dsdx, coef%dtdx, &
-            coef%drdy, coef%dsdy, coef%dtdy, &
-            coef%drdz, coef%dsdz, coef%dtdz, &
+            coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+            coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+            coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
             Xh%dr_inv, Xh%ds_inv, Xh%dt_inv, &
-            coef%jacinv, nelv, Xh%lx)
+            coef%metrics%jacinv, nelv, Xh%lx)
     end select
 
   end function opr_sx_cfl

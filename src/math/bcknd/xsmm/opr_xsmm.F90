@@ -136,7 +136,7 @@ contains
           call addcol3(du(1,1,1,e), drst, dt(1,1,1,e), lxyz)
        end if
     end do
-    call col2(du, coef%jacinv, coef%dof%n_dofs)
+    call col2(du, coef%metrics%jacinv, coef%dof%n_dofs)
 
 #endif
   end subroutine opr_xsmm_dudxyz
@@ -173,25 +173,25 @@ contains
        if (coef%msh%gdim .eq. 3) then
           call local_grad3_xsmm(ur, us, ut, u(1,e), N, coef%Xh%dx, coef%Xh%dxt)
           do i = 1, coef%Xh%lxyz
-             ux(i,e) = coef%Xh%w3(i,1,1) * (ur(i) * coef%drdx(i,1,1,e) &
-                  + us(i) * coef%dsdx(i,1,1,e) &
-                  + ut(i) * coef%dtdx(i,1,1,e) )
-             uy(i,e) = coef%Xh%w3(i,1,1) * (ur(i) * coef%drdy(i,1,1,e) &
-                  + us(i) * coef%dsdy(i,1,1,e) &
-                  + ut(i) * coef%dtdy(i,1,1,e) )
-             uz(i,e) = coef%Xh%w3(i,1,1) * (ur(i) * coef%drdz(i,1,1,e) &
-                  + us(i) * coef%dsdz(i,1,1,e) &
-                  + ut(i) * coef%dtdz(i,1,1,e) )
+             ux(i,e) = coef%Xh%w3(i,1,1) * (ur(i) * coef%metrics%drdx(i,1,1,e) &
+                  + us(i) * coef%metrics%dsdx(i,1,1,e) &
+                  + ut(i) * coef%metrics%dtdx(i,1,1,e) )
+             uy(i,e) = coef%Xh%w3(i,1,1) * (ur(i) * coef%metrics%drdy(i,1,1,e) &
+                  + us(i) * coef%metrics%dsdy(i,1,1,e) &
+                  + ut(i) * coef%metrics%dtdy(i,1,1,e) )
+             uz(i,e) = coef%Xh%w3(i,1,1) * (ur(i) * coef%metrics%drdz(i,1,1,e) &
+                  + us(i) * coef%metrics%dsdz(i,1,1,e) &
+                  + ut(i) * coef%metrics%dtdz(i,1,1,e) )
           end do
        else
 
           call local_grad2(ur, us, u(1,e), N, coef%Xh%dx, coef%Xh%dyt)
 
           do i = 1, coef%Xh%lxyz
-             ux(i,e) = coef%Xh%w3(i,1,1) * (ur(i) * coef%drdx(i,1,1,e) &
-                  + us(i) * coef%dsdx(i,1,1,e) )
-             uy(i,e) = coef%Xh%w3(i,1,1) * (ur(i) * coef%drdy(i,1,1,e) &
-                  + us(i) * coef%dsdy(i,1,1,e) )
+             ux(i,e) = coef%Xh%w3(i,1,1) * (ur(i) * coef%metrics%drdx(i,1,1,e) &
+                  + us(i) * coef%metrics%dsdx(i,1,1,e) )
+             uy(i,e) = coef%Xh%w3(i,1,1) * (ur(i) * coef%metrics%drdy(i,1,1,e) &
+                  + us(i) * coef%metrics%dsdy(i,1,1,e) )
           end do
        end if
     end do
@@ -273,7 +273,7 @@ contains
 
     do e = 1, coef%msh%nelv
        call col3(wx, coef%B(1,1,1,e), x(1,e), Xh%lxyz)
-       call invcol2(wx, coef%jac(1,1,1,e), Xh%lxyz)
+       call invcol2(wx, coef%metrics%jac(1,1,1,e), Xh%lxyz)
        call col3(ta1, wx, dr(1,e), Xh%lxyz)
        call libxsmm_mmcall(cdtp_xmm1, Xh%dxt, ta1, dtx(1,e))
        call col3 (ta1, wx, ds(1,e), Xh%lxyz)
@@ -331,32 +331,32 @@ contains
           end do
           call libxsmm_mmcall(conv1_xmm3, u(1,1,1, ie), Xh%dzt, dudt)
           do i = 1, Xh%lxyz
-             du(i, ie) = coef%jacinv(i,1,1, ie) * ( &
+             du(i, ie) = coef%metrics%jacinv(i,1,1, ie) * ( &
                   vx(i,1,1, ie) * ( &
-                  coef%drdx(i,1,1, ie) * dudr(i,1,1) &
-                  + coef%dsdx(i,1,1, ie) * duds(i,1,1) &
-                  + coef%dtdx(i,1,1, ie) * dudt(i,1,1)) &
+                  coef%metrics%drdx(i,1,1, ie) * dudr(i,1,1) &
+                  + coef%metrics%dsdx(i,1,1, ie) * duds(i,1,1) &
+                  + coef%metrics%dtdx(i,1,1, ie) * dudt(i,1,1)) &
                   + vy(i,1,1, ie) * ( &
-                  coef%drdy(i,1,1, ie) * dudr(i,1,1) &
-                  + coef%dsdy(i,1,1, ie) * duds(i,1,1) &
-                  + coef%dtdy(i,1,1, ie) * dudt(i,1,1)) &
+                  coef%metrics%drdy(i,1,1, ie) * dudr(i,1,1) &
+                  + coef%metrics%dsdy(i,1,1, ie) * duds(i,1,1) &
+                  + coef%metrics%dtdy(i,1,1, ie) * dudt(i,1,1)) &
                   + vz(i,1,1, ie) * ( &
-                  coef%drdz(i,1,1, ie) * dudr(i,1,1) &
-                  + coef%dsdz(i,1,1, ie) * duds(i,1,1) &
-                  + coef%dtdz(i,1,1, ie) * dudt(i,1,1)))
+                  coef%metrics%drdz(i,1,1, ie) * dudr(i,1,1) &
+                  + coef%metrics%dsdz(i,1,1, ie) * duds(i,1,1) &
+                  + coef%metrics%dtdz(i,1,1, ie) * dudt(i,1,1)))
           end do
        else
           !        2D
           call mxm(Xh%dx, Xh%lx, u(1,1,1, ie), Xh%lx, dudr, Xh%lyz)
           call mxm(u(1,1,1, ie), Xh%lx, Xh%dyt, Xh%ly, duds, Xh%ly)
           do i = 1, Xh%lxyz
-             du(i, ie) = coef%jacinv(i,1,1, ie) * ( &
+             du(i, ie) = coef%metrics%jacinv(i,1,1, ie) * ( &
                   vx(i,1,1, ie) * ( &
-                  coef%drdx(i,1,1, ie) * dudr(i,1,1) &
-                  + coef%dsdx(i,1,1, ie) * duds(i,1,1)) &
+                  coef%metrics%drdx(i,1,1, ie) * dudr(i,1,1) &
+                  + coef%metrics%dsdx(i,1,1, ie) * duds(i,1,1)) &
                   + vy(i,1,1, ie) * ( &
-                  coef%drdy(i,1,1, ie) * dudr(i,1,1) &
-                  + coef%dsdy(i,1,1, ie) * duds(i,1,1)))
+                  coef%metrics%drdy(i,1,1, ie) * dudr(i,1,1) &
+                  + coef%metrics%dsdy(i,1,1, ie) * duds(i,1,1)))
           end do
        end if
     end do
@@ -437,30 +437,33 @@ contains
     gdim = c_Xh%msh%gdim
 
     !     this%work1=dw/dy ; this%work2=dv/dz
-    call opr_xsmm_dudxyz(work1, u3, c_Xh%drdy, c_Xh%dsdy, c_Xh%dtdy, c_Xh)
+    call opr_xsmm_dudxyz(work1, u3, c_Xh%metrics%drdy, c_Xh%metrics%dsdy, &
+         c_Xh%metrics%dtdy, c_Xh)
     if (gdim .eq. 3) then
-       call opr_xsmm_dudxyz(work2, u2, c_Xh%drdz, c_Xh%dsdz, &
-            c_Xh%dtdz, c_Xh)
+       call opr_xsmm_dudxyz(work2, u2, c_Xh%metrics%drdz, c_Xh%metrics%dsdz, &
+            c_Xh%metrics%dtdz, c_Xh)
        call sub3(w1, work1, work2, n)
     else
        call copy(w1, work1, n)
     end if
     !     this%work1=du/dz ; this%work2=dw/dx
     if (gdim .eq. 3) then
-       call opr_xsmm_dudxyz(work1, u1, c_Xh%drdz, c_Xh%dsdz, &
-            c_Xh%dtdz, c_Xh)
-       call opr_xsmm_dudxyz(work2, u3, c_Xh%drdx, c_Xh%dsdx, &
-            c_Xh%dtdx, c_Xh)
+       call opr_xsmm_dudxyz(work1, u1, c_Xh%metrics%drdz, c_Xh%metrics%dsdz, &
+            c_Xh%metrics%dtdz, c_Xh)
+       call opr_xsmm_dudxyz(work2, u3, c_Xh%metrics%drdx, c_Xh%metrics%dsdx, &
+            c_Xh%metrics%dtdx, c_Xh)
        call sub3(w2, work1, work2, n)
     else
        call rzero (work1, n)
-       call opr_xsmm_dudxyz(work2, u3, c_Xh%drdx, c_Xh%dsdx, &
-            c_Xh%dtdx, c_Xh)
+       call opr_xsmm_dudxyz(work2, u3, c_Xh%metrics%drdx, c_Xh%metrics%dsdx, &
+            c_Xh%metrics%dtdx, c_Xh)
        call sub3(w2, work1, work2, n)
     end if
     !     this%work1=dv/dx ; this%work2=du/dy
-    call opr_xsmm_dudxyz(work1, u2, c_Xh%drdx, c_Xh%dsdx, c_Xh%dtdx, c_Xh)
-    call opr_xsmm_dudxyz(work2, u1, c_Xh%drdy, c_Xh%dsdy, c_Xh%dtdy, c_Xh)
+    call opr_xsmm_dudxyz(work1, u2, c_Xh%metrics%drdx, c_Xh%metrics%dsdx, &
+         c_Xh%metrics%dtdx, c_Xh)
+    call opr_xsmm_dudxyz(work2, u1, c_Xh%metrics%drdy, c_Xh%metrics%dsdy, &
+         c_Xh%metrics%dtdy, c_Xh)
     call sub3(w3, work1, work2, n)
     !!    BC dependent, Needs to change if cyclic
 
@@ -479,9 +482,12 @@ contains
          intent(in) :: cx, cy, cz
     integer :: e, i, t, nxyz
 
-    associate(drdx => coef%drdx, drdy => coef%drdy, drdz => coef%drdz, &
-         dsdx => coef%dsdx, dsdy => coef%dsdy, dsdz => coef%dsdz, &
-         dtdx => coef%dtdx, dtdy => coef%dtdy, dtdz => coef%dtdz, &
+    associate(drdx => coef%metrics%drdx, drdy => coef%metrics%drdy, &
+         drdz => coef%metrics%drdz, &
+         dsdx => coef%metrics%dsdx, dsdy => coef%metrics%dsdy, &
+         dsdz => coef%metrics%dsdz, &
+         dtdx => coef%metrics%dtdx, dtdy => coef%metrics%dtdy, &
+         dtdz => coef%metrics%dtdz, &
          nelv => coef%msh%nelv, lx => Xh%lx, w3 => Xh%w3)
       nxyz = lx * lx * lx
       do e = 1, nelv

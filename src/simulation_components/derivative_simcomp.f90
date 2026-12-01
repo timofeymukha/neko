@@ -136,17 +136,17 @@ contains
     this%du => neko_registry%get_field_by_name(trim(computed_field))
 
     if (direction .eq. "x") then
-       this%dr => this%case%fluid%c_Xh%drdx
-       this%ds => this%case%fluid%c_Xh%dsdx
-       this%dt => this%case%fluid%c_Xh%dtdx
+       this%dr => this%case%fluid%c_Xh%metrics%drdx
+       this%ds => this%case%fluid%c_Xh%metrics%dsdx
+       this%dt => this%case%fluid%c_Xh%metrics%dtdx
     else if (direction .eq. "y") then
-       this%dr => this%case%fluid%c_Xh%drdy
-       this%ds => this%case%fluid%c_Xh%dsdy
-       this%dt => this%case%fluid%c_Xh%dtdy
+       this%dr => this%case%fluid%c_Xh%metrics%drdy
+       this%ds => this%case%fluid%c_Xh%metrics%dsdy
+       this%dt => this%case%fluid%c_Xh%metrics%dtdy
     else if (direction .eq. "z") then
-       this%dr => this%case%fluid%c_Xh%drdz
-       this%ds => this%case%fluid%c_Xh%dsdz
-       this%dt => this%case%fluid%c_Xh%dtdz
+       this%dr => this%case%fluid%c_Xh%metrics%drdz
+       this%ds => this%case%fluid%c_Xh%metrics%dsdz
+       this%dt => this%case%fluid%c_Xh%metrics%dtdz
     else
        call neko_error("The direction of the derivative must be x, y or z")
     end if

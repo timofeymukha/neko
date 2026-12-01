@@ -123,26 +123,33 @@ contains
     gdim = c_Xh%msh%gdim
 
     !     this%work1=dw/dy ; this%work2=dv/dz
-    call opr_sx_dudxyz(work1, u3, c_Xh%drdy, c_Xh%dsdy, c_Xh%dtdy, c_Xh)
+    call opr_sx_dudxyz(work1, u3, c_Xh%metrics%drdy, c_Xh%metrics%dsdy, &
+         c_Xh%metrics%dtdy, c_Xh)
     if (gdim .eq. 3) then
-       call opr_sx_dudxyz(work2, u2, c_Xh%drdz, c_Xh%dsdz, c_Xh%dtdz, c_Xh)
+       call opr_sx_dudxyz(work2, u2, c_Xh%metrics%drdz, c_Xh%metrics%dsdz, &
+            c_Xh%metrics%dtdz, c_Xh)
        call sub3(w1, work1, work2, n)
     else
        call copy(w1, work1, n)
     end if
     !     this%work1=du/dz ; this%work2=dw/dx
     if (gdim .eq. 3) then
-       call opr_sx_dudxyz(work1, u1, c_Xh%drdz, c_Xh%dsdz, c_Xh%dtdz, c_Xh)
-       call opr_sx_dudxyz(work2, u3, c_Xh%drdx, c_Xh%dsdx, c_Xh%dtdx, c_Xh)
+       call opr_sx_dudxyz(work1, u1, c_Xh%metrics%drdz, c_Xh%metrics%dsdz, &
+            c_Xh%metrics%dtdz, c_Xh)
+       call opr_sx_dudxyz(work2, u3, c_Xh%metrics%drdx, c_Xh%metrics%dsdx, &
+            c_Xh%metrics%dtdx, c_Xh)
        call sub3(w2, work1, work2, n)
     else
        call rzero (work1, n)
-       call opr_sx_dudxyz(work2, u3, c_Xh%drdx, c_Xh%dsdx, c_Xh%dtdx, c_Xh)
+       call opr_sx_dudxyz(work2, u3, c_Xh%metrics%drdx, c_Xh%metrics%dsdx, &
+            c_Xh%metrics%dtdx, c_Xh)
        call sub3(w2, work1, work2, n)
     end if
     !     this%work1=dv/dx ; this%work2=du/dy
-    call opr_sx_dudxyz(work1, u2, c_Xh%drdx, c_Xh%dsdx, c_Xh%dtdx, c_Xh)
-    call opr_sx_dudxyz(work2, u1, c_Xh%drdy, c_Xh%dsdy, c_Xh%dtdy, c_Xh)
+    call opr_sx_dudxyz(work1, u2, c_Xh%metrics%drdx, c_Xh%metrics%dsdx, &
+         c_Xh%metrics%dtdx, c_Xh)
+    call opr_sx_dudxyz(work2, u1, c_Xh%metrics%drdy, c_Xh%metrics%dsdy, &
+         c_Xh%metrics%dtdy, c_Xh)
     call sub3(w3, work1, work2, n)
     !!    BC dependent, Needs to change if cyclic
 

@@ -1851,9 +1851,9 @@ contains
     n = coef%dof%size()
 
     if (NEKO_BCKND_DEVICE .eq. 1) then
-       min_jac = device_glmin(coef%jac_d, n)
+       min_jac = device_glmin(coef%metrics%jac_d, n)
     else
-       min_jac = glmin(coef%jac, n)
+       min_jac = glmin(coef%metrics%jac, n)
     end if
 
     call sync_mesh_preview_step(coef, dummy_field)
@@ -1876,9 +1876,9 @@ contains
 
 
        if (NEKO_BCKND_DEVICE .eq. 1) then
-          min_jac = device_glmin(coef%jac_d, n)
+          min_jac = device_glmin(coef%metrics%jac_d, n)
        else
-          min_jac = glmin(coef%jac, n)
+          min_jac = glmin(coef%metrics%jac, n)
        end if
 
        if (min_jac .le. 0.0_rp) then

@@ -49,88 +49,88 @@ contains
     select case (Xh%lx)
     case (14)
        call sx_conv1_lx14(du, u, vx, vy, vz, Xh%dx, Xh%dy, Xh%dz, &
-            coef%drdx, coef%dsdx, coef%dtdx, &
-            coef%drdy, coef%dsdy, coef%dtdy, &
-            coef%drdz, coef%dsdz, coef%dtdz, &
-            coef%jacinv, nelv)
+            coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+            coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+            coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
+            coef%metrics%jacinv, nelv)
     case (13)
        call sx_conv1_lx13(du, u, vx, vy, vz, Xh%dx, Xh%dy, Xh%dz, &
-            coef%drdx, coef%dsdx, coef%dtdx, &
-            coef%drdy, coef%dsdy, coef%dtdy, &
-            coef%drdz, coef%dsdz, coef%dtdz, &
-            coef%jacinv, nelv)
+            coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+            coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+            coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
+            coef%metrics%jacinv, nelv)
     case (12)
        call sx_conv1_lx12(du, u, vx, vy, vz, Xh%dx, Xh%dy, Xh%dz, &
-            coef%drdx, coef%dsdx, coef%dtdx, &
-            coef%drdy, coef%dsdy, coef%dtdy, &
-            coef%drdz, coef%dsdz, coef%dtdz, &
-            coef%jacinv, nelv)
+            coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+            coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+            coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
+            coef%metrics%jacinv, nelv)
     case (11)
        call sx_conv1_lx11(du, u, vx, vy, vz, Xh%dx, Xh%dy, Xh%dz, &
-            coef%drdx, coef%dsdx, coef%dtdx, &
-            coef%drdy, coef%dsdy, coef%dtdy, &
-            coef%drdz, coef%dsdz, coef%dtdz, &
-            coef%jacinv, nelv)
+            coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+            coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+            coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
+            coef%metrics%jacinv, nelv)
     case (10)
        call sx_conv1_lx10(du, u, vx, vy, vz, Xh%dx, Xh%dy, Xh%dz, &
-            coef%drdx, coef%dsdx, coef%dtdx, &
-            coef%drdy, coef%dsdy, coef%dtdy, &
-            coef%drdz, coef%dsdz, coef%dtdz, &
-            coef%jacinv, nelv)
+            coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+            coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+            coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
+            coef%metrics%jacinv, nelv)
     case (9)
        call sx_conv1_lx9(du, u, vx, vy, vz, Xh%dx, Xh%dy, Xh%dz, &
-            coef%drdx, coef%dsdx, coef%dtdx, &
-            coef%drdy, coef%dsdy, coef%dtdy, &
-            coef%drdz, coef%dsdz, coef%dtdz, &
-            coef%jacinv, nelv)
+            coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+            coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+            coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
+            coef%metrics%jacinv, nelv)
     case (8)
        call sx_conv1_lx8(du, u, vx, vy, vz, Xh%dx, Xh%dy, Xh%dz, &
-            coef%drdx, coef%dsdx, coef%dtdx, &
-            coef%drdy, coef%dsdy, coef%dtdy, &
-            coef%drdz, coef%dsdz, coef%dtdz, &
-            coef%jacinv, nelv)
+            coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+            coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+            coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
+            coef%metrics%jacinv, nelv)
     case (7)
        call sx_conv1_lx7(du, u, vx, vy, vz, Xh%dx, Xh%dy, Xh%dz, &
-            coef%drdx, coef%dsdx, coef%dtdx, &
-            coef%drdy, coef%dsdy, coef%dtdy, &
-            coef%drdz, coef%dsdz, coef%dtdz, &
-            coef%jacinv, nelv)
+            coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+            coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+            coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
+            coef%metrics%jacinv, nelv)
     case (6)
        call sx_conv1_lx6(du, u, vx, vy, vz, Xh%dx, Xh%dy, Xh%dz, &
-            coef%drdx, coef%dsdx, coef%dtdx, &
-            coef%drdy, coef%dsdy, coef%dtdy, &
-            coef%drdz, coef%dsdz, coef%dtdz, &
-            coef%jacinv, nelv)
+            coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+            coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+            coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
+            coef%metrics%jacinv, nelv)
     case (5)
        call sx_conv1_lx5(du, u, vx, vy, vz, Xh%dx, Xh%dy, Xh%dz, &
-            coef%drdx, coef%dsdx, coef%dtdx, &
-            coef%drdy, coef%dsdy, coef%dtdy, &
-            coef%drdz, coef%dsdz, coef%dtdz, &
-            coef%jacinv, nelv)
+            coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+            coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+            coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
+            coef%metrics%jacinv, nelv)
     case (4)
        call sx_conv1_lx4(du, u, vx, vy, vz, Xh%dx, Xh%dy, Xh%dz, &
-            coef%drdx, coef%dsdx, coef%dtdx, &
-            coef%drdy, coef%dsdy, coef%dtdy, &
-            coef%drdz, coef%dsdz, coef%dtdz, &
-            coef%jacinv, nelv)
+            coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+            coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+            coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
+            coef%metrics%jacinv, nelv)
     case (3)
        call sx_conv1_lx3(du, u, vx, vy, vz, Xh%dx, Xh%dy, Xh%dz, &
-            coef%drdx, coef%dsdx, coef%dtdx, &
-            coef%drdy, coef%dsdy, coef%dtdy, &
-            coef%drdz, coef%dsdz, coef%dtdz, &
-            coef%jacinv, nelv)
+            coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+            coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+            coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
+            coef%metrics%jacinv, nelv)
     case (2)
        call sx_conv1_lx2(du, u, vx, vy, vz, Xh%dx, Xh%dy, Xh%dz, &
-            coef%drdx, coef%dsdx, coef%dtdx, &
-            coef%drdy, coef%dsdy, coef%dtdy, &
-            coef%drdz, coef%dsdz, coef%dtdz, &
-            coef%jacinv, nelv)
+            coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+            coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+            coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
+            coef%metrics%jacinv, nelv)
     case default
        call sx_conv1_lx(du, u, vx, vy, vz, Xh%dx, Xh%dy, Xh%dz, &
-            coef%drdx, coef%dsdx, coef%dtdx, &
-            coef%drdy, coef%dsdy, coef%dtdy, &
-            coef%drdz, coef%dsdz, coef%dtdz, &
-            coef%jacinv, nelv, Xh%lx)
+            coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+            coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+            coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
+            coef%metrics%jacinv, nelv, Xh%lx)
     end select
 
   end subroutine opr_sx_conv1

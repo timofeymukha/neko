@@ -38,18 +38,16 @@ module coefs
        NEKO_BCKND_SX, NEKO_BCKND_XSMM
   use num_types, only : rp, sp, dp
   use dofmap, only : dofmap_t
+  use metrics, only : metrics_t
   use space, only : space_t
-  use math, only : rone, invcol1, addcol3, subcol3, copy, &
-       chsign, rzero, invers2, glsum, glmax, NEKO_EPS, NEKO_EPS_SP, &
-       eig_sym2, eig_sym3
+  use math, only : rone, invcol1, copy, rzero, glsum, glmax, NEKO_EPS, &
+       NEKO_EPS_SP, eig_sym2, eig_sym3
   use logger, only : neko_log, LOG_SIZE
   use mesh, only : mesh_t
   use device_math, only : device_rone, device_invcol1, &
        device_glsum, device_copy
   use device_coef, only : device_coef_generate_geo, &
-       device_coef_generate_dxydrst, device_coef_generate_mass, &
-       device_coef_generate_area_and_normal
-  use mxm_wrapper, only : mxm
+       device_coef_generate_mass, device_coef_generate_area_and_normal
   use device, only : device_map, device_memcpy, DEVICE_TO_HOST, &
        HOST_TO_DEVICE, device_unmap
   use utils, only : index_is_on_facet, linear_index, &
@@ -200,26 +198,14 @@ module coefs
      real(kind=rp) :: geo_compression_tol = 0.0_rp
 
      real(kind=rp), allocatable :: mult(:,:,:,:) !< Multiplicity
-     !> generate mapping data between element and reference element
-     !! \f$ dx/dr, dy/dr, dz/dr \f$
-     !! \f$ dx/ds, dy/ds, dz/ds \f$
-     !! \f$ dx/dt, dy/dt, dz/dt \f$
-     real(kind=rp), allocatable :: dxdr(:,:,:,:), dydr(:,:,:,:), dzdr(:,:,:,:)
-     real(kind=rp), allocatable :: dxds(:,:,:,:), dyds(:,:,:,:), dzds(:,:,:,:)
-     real(kind=rp), allocatable :: dxdt(:,:,:,:), dydt(:,:,:,:), dzdt(:,:,:,:)
-     !> \f$ dr/dx, dr/dy, dr/dz \f$
-     !! \f$ ds/dx, ds/dy, ds/dz \f$
-     !! \f$ dt/dx, dt/dy, dt/dz \f$
-     real(kind=rp), allocatable :: drdx(:,:,:,:), drdy(:,:,:,:), drdz(:,:,:,:)
-     real(kind=rp), allocatable :: dsdx(:,:,:,:), dsdy(:,:,:,:), dsdz(:,:,:,:)
-     real(kind=rp), allocatable :: dtdx(:,:,:,:), dtdy(:,:,:,:), dtdz(:,:,:,:)
+     !> Derivatives of the mapping between the reference and the physical
+     !! element, and its Jacobian.
+     type(metrics_t) :: metrics
 
      real(kind=rp), allocatable :: h1(:,:,:,:) !< Stiffness scaling
      real(kind=rp), allocatable :: h2(:,:,:,:) !< Mass scaling
      logical :: ifh2 !< True if h2 .ne. 0
 
-     real(kind=rp), allocatable :: jac(:,:,:,:) !< Jacobian
-     real(kind=rp), allocatable :: jacinv(:,:,:,:) !< Inverted Jacobian
      real(kind=rp), allocatable :: B(:,:,:,:) !< Mass matrix/volume matrix
      real(kind=rp), allocatable :: Binv(:,:,:,:) !< Inverted Mass matrix/volume matrix
      real(kind=rp), pointer :: Blag(:,:,:,:) => null() !< Lagged Mass matrix/volume matrix
@@ -266,29 +252,9 @@ module coefs
      type(c_ptr) :: G13_compr_d = C_NULL_PTR
      type(c_ptr) :: G23_compr_d = C_NULL_PTR
      type(c_ptr) :: compression_inds_d = C_NULL_PTR
-     type(c_ptr) :: dxdr_d = C_NULL_PTR
-     type(c_ptr) :: dydr_d = C_NULL_PTR
-     type(c_ptr) :: dzdr_d = C_NULL_PTR
-     type(c_ptr) :: dxds_d = C_NULL_PTR
-     type(c_ptr) :: dyds_d = C_NULL_PTR
-     type(c_ptr) :: dzds_d = C_NULL_PTR
-     type(c_ptr) :: dxdt_d = C_NULL_PTR
-     type(c_ptr) :: dydt_d = C_NULL_PTR
-     type(c_ptr) :: dzdt_d = C_NULL_PTR
-     type(c_ptr) :: drdx_d = C_NULL_PTR
-     type(c_ptr) :: drdy_d = C_NULL_PTR
-     type(c_ptr) :: drdz_d = C_NULL_PTR
-     type(c_ptr) :: dsdx_d = C_NULL_PTR
-     type(c_ptr) :: dsdy_d = C_NULL_PTR
-     type(c_ptr) :: dsdz_d = C_NULL_PTR
-     type(c_ptr) :: dtdx_d = C_NULL_PTR
-     type(c_ptr) :: dtdy_d = C_NULL_PTR
-     type(c_ptr) :: dtdz_d = C_NULL_PTR
      type(c_ptr) :: mult_d = C_NULL_PTR
      type(c_ptr) :: h1_d = C_NULL_PTR
      type(c_ptr) :: h2_d = C_NULL_PTR
-     type(c_ptr) :: jac_d = C_NULL_PTR
-     type(c_ptr) :: jacinv_d = C_NULL_PTR
      type(c_ptr) :: B_d = C_NULL_PTR
      type(c_ptr) :: Blag_d = C_NULL_PTR
      type(c_ptr) :: Blaglag_d = C_NULL_PTR
@@ -328,44 +294,11 @@ contains
     class(coef_t), intent(inout) :: this
     type(space_t), intent(inout), target :: Xh
     type(mesh_t), intent(inout), target :: msh
-    integer :: n
     call this%free()
     this%msh => msh
     this%Xh => Xh
 
-    allocate(this%drdx(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
-    allocate(this%dsdx(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
-    allocate(this%dtdx(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
-
-    allocate(this%drdy(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
-    allocate(this%dsdy(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
-    allocate(this%dtdy(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
-
-    allocate(this%drdz(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
-    allocate(this%dsdz(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
-    allocate(this%dtdz(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
-
-
-    !
-    ! Setup device memory (if present)
-    !
-
-    n = this%Xh%lx * this%Xh%ly * this%Xh%lz * this%msh%nelv
-    if (NEKO_BCKND_DEVICE .eq. 1) then
-
-       call device_map(this%drdx, this%drdx_d, n)
-       call device_map(this%drdy, this%drdy_d, n)
-       call device_map(this%drdz, this%drdz_d, n)
-
-       call device_map(this%dsdx, this%dsdx_d, n)
-       call device_map(this%dsdy, this%dsdy_d, n)
-       call device_map(this%dsdz, this%dsdz_d, n)
-
-       call device_map(this%dtdx, this%dtdx_d, n)
-       call device_map(this%dtdy, this%dtdy_d, n)
-       call device_map(this%dtdz, this%dtdz_d, n)
-
-    end if
+    call this%metrics%init(Xh, msh)
 
   end subroutine coef_init_empty
 
@@ -407,32 +340,12 @@ contains
     allocate(this%G13(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
     allocate(this%G23(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
 
-    allocate(this%dxdr(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
-    allocate(this%dxds(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
-    allocate(this%dxdt(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
 
-    allocate(this%dydr(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
-    allocate(this%dyds(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
-    allocate(this%dydt(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
 
-    allocate(this%dzdr(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
-    allocate(this%dzds(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
-    allocate(this%dzdt(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
 
-    allocate(this%drdx(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
-    allocate(this%dsdx(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
-    allocate(this%dtdx(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
 
-    allocate(this%drdy(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
-    allocate(this%dsdy(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
-    allocate(this%dtdy(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
 
-    allocate(this%drdz(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
-    allocate(this%dsdz(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
-    allocate(this%dtdz(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
 
-    allocate(this%jac(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
-    allocate(this%jacinv(this%Xh%lx, this%Xh%ly, this%Xh%lz, this%msh%nelv))
 
     if (this%scope .eq. COEF_FULL) then
        allocate(this%area(this%Xh%lx, this%Xh%ly, 6, this%msh%nelv))
@@ -467,36 +380,16 @@ contains
        call device_map(this%G13, this%G13_d, n)
        call device_map(this%G23, this%G23_d, n)
 
-       call device_map(this%dxdr, this%dxdr_d, n)
-       call device_map(this%dydr, this%dydr_d, n)
-       call device_map(this%dzdr, this%dzdr_d, n)
 
-       call device_map(this%dxds, this%dxds_d, n)
-       call device_map(this%dyds, this%dyds_d, n)
-       call device_map(this%dzds, this%dzds_d, n)
 
-       call device_map(this%dxdt, this%dxdt_d, n)
-       call device_map(this%dydt, this%dydt_d, n)
-       call device_map(this%dzdt, this%dzdt_d, n)
 
-       call device_map(this%drdx, this%drdx_d, n)
-       call device_map(this%drdy, this%drdy_d, n)
-       call device_map(this%drdz, this%drdz_d, n)
 
-       call device_map(this%dsdx, this%dsdx_d, n)
-       call device_map(this%dsdy, this%dsdy_d, n)
-       call device_map(this%dsdz, this%dsdz_d, n)
 
-       call device_map(this%dtdx, this%dtdx_d, n)
-       call device_map(this%dtdy, this%dtdy_d, n)
-       call device_map(this%dtdz, this%dtdz_d, n)
 
        call device_map(this%mult, this%mult_d, n)
        call device_map(this%h1, this%h1_d, n)
        call device_map(this%h2, this%h2_d, n)
 
-       call device_map(this%jac, this%jac_d, n)
-       call device_map(this%jacinv, this%jacinv_d, n)
        call device_map(this%B, this%B_d, n)
        call device_map(this%Binv, this%Binv_d, n)
 
@@ -514,7 +407,7 @@ contains
 
     end if
 
-    call coef_generate_dxyzdrst(this)
+    call this%metrics%init(this%dof)
 
     call coef_generate_geo(this)
 
@@ -637,6 +530,8 @@ contains
     this%geo_compression = .false.
     this%geo_compression_tol = 0.0_rp
 
+    call this%metrics%free()
+
     if (allocated(this%mult)) then
        if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%mult, this%mult_d)
        deallocate(this%mult)
@@ -682,108 +577,6 @@ contains
     if (allocated(this%Binv)) then
        if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%Binv, this%Binv_d)
        deallocate(this%Binv)
-    end if
-
-    if (allocated(this%dxdr)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dxdr, this%dxdr_d)
-       deallocate(this%dxdr)
-    end if
-
-    if (allocated(this%dxds)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dxds, this%dxds_d)
-       deallocate(this%dxds)
-    end if
-
-    if (allocated(this%dxdt)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dxdt, this%dxdt_d)
-       deallocate(this%dxdt)
-    end if
-
-    if (allocated(this%dydr)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dydr, this%dydr_d)
-       deallocate(this%dydr)
-    end if
-
-    if (allocated(this%dyds)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dyds, this%dyds_d)
-       deallocate(this%dyds)
-    end if
-
-    if (allocated(this%dydt)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dydt, this%dydt_d)
-       deallocate(this%dydt)
-    end if
-
-    if (allocated(this%dzdr)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dzdr, this%dzdr_d)
-       deallocate(this%dzdr)
-    end if
-
-    if (allocated(this%dzds)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dzds, this%dzds_d)
-       deallocate(this%dzds)
-    end if
-
-    if (allocated(this%dzdt)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dzdt, this%dzdt_d)
-       deallocate(this%dzdt)
-    end if
-
-    if (allocated(this%drdx)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%drdx, this%drdx_d)
-       deallocate(this%drdx)
-    end if
-
-    if (allocated(this%dsdx)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dsdx, this%dsdx_d)
-       deallocate(this%dsdx)
-    end if
-
-    if (allocated(this%dtdx)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dtdx, this%dtdx_d)
-       deallocate(this%dtdx)
-    end if
-
-    if (allocated(this%drdy)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%drdy, this%drdy_d)
-       deallocate(this%drdy)
-    end if
-
-    if (allocated(this%dsdy)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dsdy, this%dsdy_d)
-       deallocate(this%dsdy)
-    end if
-
-    if (allocated(this%dtdy)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dtdy, this%dtdy_d)
-       deallocate(this%dtdy)
-    end if
-
-    if (allocated(this%drdz)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%drdz, this%drdz_d)
-       deallocate(this%drdz)
-    end if
-
-    if (allocated(this%dsdz)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dsdz, this%dsdz_d)
-       deallocate(this%dsdz)
-    end if
-
-    if (allocated(this%dtdz)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dtdz, this%dtdz_d)
-       deallocate(this%dtdz)
-    end if
-
-    if (allocated(this%jac)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%jac, this%jac_d)
-       deallocate(this%jac)
-    end if
-
-    if (allocated(this%jacinv)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) then
-          call device_unmap(this%jacinv, this%jacinv_d)
-       end if
-       deallocate(this%jacinv)
     end if
 
     if (allocated(this%h1)) then
@@ -859,107 +652,7 @@ contains
 
     if (this%scope .eq. COEF_FULL) return
 
-    if (allocated(this%dxdr)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dxdr, this%dxdr_d)
-       deallocate(this%dxdr)
-    end if
-
-    if (allocated(this%dxds)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dxds, this%dxds_d)
-       deallocate(this%dxds)
-    end if
-
-    if (allocated(this%dxdt)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dxdt, this%dxdt_d)
-       deallocate(this%dxdt)
-    end if
-
-    if (allocated(this%dydr)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dydr, this%dydr_d)
-       deallocate(this%dydr)
-    end if
-
-    if (allocated(this%dyds)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dyds, this%dyds_d)
-       deallocate(this%dyds)
-    end if
-
-    if (allocated(this%dydt)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dydt, this%dydt_d)
-       deallocate(this%dydt)
-    end if
-
-    if (allocated(this%dzdr)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dzdr, this%dzdr_d)
-       deallocate(this%dzdr)
-    end if
-
-    if (allocated(this%dzds)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dzds, this%dzds_d)
-       deallocate(this%dzds)
-    end if
-
-    if (allocated(this%dzdt)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dzdt, this%dzdt_d)
-       deallocate(this%dzdt)
-    end if
-
-    if (allocated(this%drdx)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%drdx, this%drdx_d)
-       deallocate(this%drdx)
-    end if
-
-    if (allocated(this%drdy)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%drdy, this%drdy_d)
-       deallocate(this%drdy)
-    end if
-
-    if (allocated(this%drdz)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%drdz, this%drdz_d)
-       deallocate(this%drdz)
-    end if
-
-    if (allocated(this%dsdx)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dsdx, this%dsdx_d)
-       deallocate(this%dsdx)
-    end if
-
-    if (allocated(this%dsdy)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dsdy, this%dsdy_d)
-       deallocate(this%dsdy)
-    end if
-
-    if (allocated(this%dsdz)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dsdz, this%dsdz_d)
-       deallocate(this%dsdz)
-    end if
-
-    if (allocated(this%dtdx)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dtdx, this%dtdx_d)
-       deallocate(this%dtdx)
-    end if
-
-    if (allocated(this%dtdy)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dtdy, this%dtdy_d)
-       deallocate(this%dtdy)
-    end if
-
-    if (allocated(this%dtdz)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%dtdz, this%dtdz_d)
-       deallocate(this%dtdz)
-    end if
-
-    if (allocated(this%jac)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%jac, this%jac_d)
-       deallocate(this%jac)
-    end if
-
-    if (allocated(this%jacinv)) then
-       if (NEKO_BCKND_DEVICE .eq. 1) then
-          call device_unmap(this%jacinv, this%jacinv_d)
-       end if
-       deallocate(this%jacinv)
-    end if
+    call this%metrics%free()
 
     if (allocated(this%Binv)) then
        if (NEKO_BCKND_DEVICE .eq. 1) call device_unmap(this%Binv, this%Binv_d)
@@ -988,193 +681,6 @@ contains
 
   end subroutine coef_release_scratch
 
-  subroutine coef_generate_dxyzdrst(c)
-    type(coef_t), intent(inout) :: c
-    integer :: e, i, lxy, lyz, ntot
-
-    lxy = c%Xh%lx*c%Xh%ly
-    lyz = c%Xh%ly*c%Xh%lz
-    ntot = c%dof%size()
-
-    associate(drdx => c%drdx, drdy => c%drdy, drdz => c%drdz, &
-         dsdx => c%dsdx, dsdy => c%dsdy, dsdz => c%dsdz, &
-         dtdx => c%dtdx, dtdy => c%dtdy, dtdz => c%dtdz, &
-         dxdr => c%dxdr, dydr => c%dydr, dzdr => c%dzdr, &
-         dxds => c%dxds, dyds => c%dyds, dzds => c%dzds, &
-         dxdt => c%dxdt, dydt => c%dydt, dzdt => c%dzdt, &
-         dx => c%Xh%dx, dy => c%Xh%dy, dz => c%Xh%dz, &
-         x => c%dof%x%x, y => c%dof%y%x, z => c%dof%z%x, &
-         lx => c%Xh%lx, ly => c%Xh%ly, lz => c%Xh%lz, &
-         dyt => c%Xh%dyt, dzt => c%Xh%dzt, &
-         jacinv => c%jacinv, jac => c%jac)
-
-      if (NEKO_BCKND_DEVICE .eq. 1) then
-
-         call device_coef_generate_dxydrst(c%drdx_d, c%drdy_d, c%drdz_d, &
-              c%dsdx_d, c%dsdy_d, c%dsdz_d, c%dtdx_d, c%dtdy_d, c%dtdz_d, &
-              c%dxdr_d, c%dydr_d, c%dzdr_d, c%dxds_d, c%dyds_d, c%dzds_d, &
-              c%dxdt_d, c%dydt_d, c%dzdt_d, c%Xh%dx_d, c%Xh%dy_d, c%Xh%dz_d, &
-              c%dof%x%x_d, c%dof%y%x_d, c%dof%z%x_d, c%jacinv_d, c%jac_d, &
-              c%Xh%lx, c%msh%nelv)
-
-         ! copy to host only at initialization.
-         if (.not. c%coef_metrics_initialized) then
-            call device_memcpy(dxdr, c%dxdr_d, ntot, DEVICE_TO_HOST, &
-                 sync = .false.)
-            call device_memcpy(dydr, c%dydr_d, ntot, DEVICE_TO_HOST, &
-                 sync = .false.)
-            call device_memcpy(dzdr, c%dzdr_d, ntot, DEVICE_TO_HOST, &
-                 sync = .false.)
-            call device_memcpy(dxds, c%dxds_d, ntot, DEVICE_TO_HOST, &
-                 sync = .false.)
-            call device_memcpy(dyds, c%dyds_d, ntot, DEVICE_TO_HOST, &
-                 sync = .false.)
-            call device_memcpy(dzds, c%dzds_d, ntot, DEVICE_TO_HOST, &
-                 sync = .false.)
-            call device_memcpy(dxdt, c%dxdt_d, ntot, DEVICE_TO_HOST, &
-                 sync = .false.)
-            call device_memcpy(dydt, c%dydt_d, ntot, DEVICE_TO_HOST, &
-                 sync = .false.)
-            call device_memcpy(dzdt, c%dzdt_d, ntot, DEVICE_TO_HOST, &
-                 sync = .false.)
-            call device_memcpy(drdx, c%drdx_d, ntot, DEVICE_TO_HOST, &
-                 sync = .false.)
-            call device_memcpy(drdy, c%drdy_d, ntot, DEVICE_TO_HOST, &
-                 sync = .false.)
-            call device_memcpy(drdz, c%drdz_d, ntot, DEVICE_TO_HOST, &
-                 sync = .false.)
-            call device_memcpy(dsdx, c%dsdx_d, ntot, DEVICE_TO_HOST, &
-                 sync = .false.)
-            call device_memcpy(dsdy, c%dsdy_d, ntot, DEVICE_TO_HOST, &
-                 sync = .false.)
-            call device_memcpy(dsdz, c%dsdz_d, ntot, DEVICE_TO_HOST, &
-                 sync = .false.)
-            call device_memcpy(dtdx, c%dtdx_d, ntot, DEVICE_TO_HOST, &
-                 sync = .false.)
-            call device_memcpy(dtdy, c%dtdy_d, ntot, DEVICE_TO_HOST, &
-                 sync = .false.)
-            call device_memcpy(dtdz, c%dtdz_d, ntot, DEVICE_TO_HOST, &
-                 sync = .false.)
-            call device_memcpy(jac, c%jac_d, ntot, DEVICE_TO_HOST, &
-                 sync = .false.)
-            call device_memcpy(jacinv, c%jacinv_d, ntot, DEVICE_TO_HOST, &
-                 sync = .true.)
-         end if
-
-      else
-         !$omp parallel do private(i)
-         do e = 1, c%msh%nelv
-            call mxm(dx, lx, x(1,1,1,e), lx, dxdr(1,1,1,e), lyz)
-            call mxm(dx, lx, y(1,1,1,e), lx, dydr(1,1,1,e), lyz)
-            call mxm(dx, lx, z(1,1,1,e), lx, dzdr(1,1,1,e), lyz)
-
-            do i = 1, lz
-               call mxm(x(1,1,i,e), lx, dyt, ly, dxds(1,1,i,e), ly)
-               call mxm(y(1,1,i,e), lx, dyt, ly, dyds(1,1,i,e), ly)
-               call mxm(z(1,1,i,e), lx, dyt, ly, dzds(1,1,i,e), ly)
-            end do
-
-            ! We actually take 2d into account, wow, need to do that for the rest.
-            if (c%msh%gdim .eq. 3) then
-               call mxm(x(1,1,1,e), lxy, dzt, lz, dxdt(1,1,1,e), lz)
-               call mxm(y(1,1,1,e), lxy, dzt, lz, dydt(1,1,1,e), lz)
-               call mxm(z(1,1,1,e), lxy, dzt, lz, dzdt(1,1,1,e), lz)
-            else
-               call rzero(dxdt(1,1,1,e), lxy)
-               call rzero(dydt(1,1,1,e), lxy)
-               call rone(dzdt(1,1,1,e), lxy)
-            end if
-         end do
-         !$omp end parallel do
-
-         if (c%msh%gdim .eq. 2) then
-            call rzero (jac, ntot)
-            call addcol3 (jac, dxdr, dyds, ntot)
-            call subcol3 (jac, dxds, dydr, ntot)
-            call copy (drdx, dyds, ntot)
-            call copy (drdy, dxds, ntot)
-            call chsign (drdy, ntot)
-            call copy (dsdx, dydr, ntot)
-            call chsign (dsdx, ntot)
-            call copy (dsdy, dxdr, ntot)
-            call rzero (drdz, ntot)
-            call rzero (dsdz, ntot)
-            call rone (dtdz, ntot)
-         else
-            !$omp parallel private(i)
-            !$omp do simd
-            do i = 1, ntot
-               c%jac(i, 1, 1, 1) = 0.0_rp
-            end do
-            !$omp end do simd
-            !$omp do simd
-            do i = 1, ntot
-               c%jac(i, 1, 1, 1) = c%jac(i, 1, 1, 1) + ( c%dxdr(i, 1, 1, 1) &
-                    * c%dyds(i, 1, 1, 1) * c%dzdt(i, 1, 1, 1) )
-
-               c%jac(i, 1, 1, 1) = c%jac(i, 1, 1, 1) + ( c%dxdt(i, 1, 1, 1) &
-                    * c%dydr(i, 1, 1, 1) * c%dzds(i, 1, 1, 1) )
-
-               c%jac(i, 1, 1, 1) = c%jac(i, 1, 1, 1) + ( c%dxds(i, 1, 1, 1) &
-                    * c%dydt(i, 1, 1, 1) * c%dzdr(i, 1, 1, 1) )
-            end do
-            !$omp end do simd
-            !$omp do simd
-            do i = 1, ntot
-               c%jac(i, 1, 1, 1) = c%jac(i, 1, 1, 1) - ( c%dxdr(i, 1, 1, 1) &
-                    * c%dydt(i, 1, 1, 1) * c%dzds(i, 1, 1, 1) )
-
-               c%jac(i, 1, 1, 1) = c%jac(i, 1, 1, 1) - ( c%dxds(i, 1, 1, 1) &
-                    * c%dydr(i, 1, 1, 1) * c%dzdt(i, 1, 1, 1) )
-
-               c%jac(i, 1, 1, 1) = c%jac(i, 1, 1, 1) - ( c%dxdt(i, 1, 1, 1) &
-                    * c%dyds(i, 1, 1, 1) * c%dzdr(i, 1, 1, 1) )
-            end do
-            !$omp end do simd
-            !$omp do simd
-            do i = 1, ntot
-               c%drdx(i, 1, 1, 1) = c%dyds(i, 1, 1, 1) * c%dzdt(i, 1, 1, 1) &
-                    - c%dydt(i, 1, 1, 1) * c%dzds(i, 1, 1, 1)
-
-               c%drdy(i, 1, 1, 1) = c%dxdt(i, 1, 1, 1) * c%dzds(i, 1, 1, 1) &
-                    - c%dxds(i, 1, 1, 1) * c%dzdt(i, 1, 1, 1)
-
-               c%drdz(i, 1, 1, 1) = c%dxds(i, 1, 1, 1) * c%dydt(i, 1, 1, 1) &
-                    - c%dxdt(i, 1, 1, 1) * c%dyds(i, 1, 1, 1)
-            end do
-            !$omp end do simd
-            !$omp do simd
-            do i = 1, ntot
-               c%dsdx(i, 1, 1, 1) = c%dydt(i, 1, 1, 1) * c%dzdr(i, 1, 1, 1) &
-                    - c%dydr(i, 1, 1, 1) * c%dzdt(i, 1, 1, 1)
-
-               c%dsdy(i, 1, 1, 1) = c%dxdr(i, 1, 1, 1) * c%dzdt(i, 1, 1, 1) &
-                    - c%dxdt(i, 1, 1, 1) * c%dzdr(i, 1, 1, 1)
-
-               c%dsdz(i, 1, 1, 1) = c%dxdt(i, 1, 1, 1) * c%dydr(i, 1, 1, 1) &
-                    - c%dxdr(i, 1, 1, 1) * c%dydt(i, 1, 1, 1)
-            end do
-            !$omp end do simd
-            !$omp do simd
-            do i = 1, ntot
-               c%dtdx(i, 1, 1, 1) = c%dydr(i, 1, 1, 1) * c%dzds(i, 1, 1, 1) &
-                    - c%dyds(i, 1, 1, 1) * c%dzdr(i, 1, 1, 1)
-
-               c%dtdy(i, 1, 1, 1) = c%dxds(i, 1, 1, 1) * c%dzdr(i, 1, 1, 1) &
-                    - c%dxdr(i, 1, 1, 1) * c%dzds(i, 1, 1, 1)
-
-               c%dtdz(i, 1, 1, 1) = c%dxdr(i, 1, 1, 1) * c%dyds(i, 1, 1, 1) &
-                    - c%dxds(i, 1, 1, 1) * c%dydr(i, 1, 1, 1)
-            end do
-            !$omp end do simd
-            !$omp end parallel
-         end if
-         call invers2(jacinv, jac, ntot)
-      end if
-    end associate
-
-  end subroutine coef_generate_dxyzdrst
-
   !> Generate geometric data for the given mesh
   !! @note Current implementation assumes regular shaped hex elements
   subroutine coef_generate_geo(c)
@@ -1188,10 +694,10 @@ contains
 
        call device_coef_generate_geo(c%G11_d, c%G12_d, c%G13_d, &
             c%G22_d, c%G23_d, c%G33_d, &
-            c%drdx_d, c%drdy_d, c%drdz_d, &
-            c%dsdx_d, c%dsdy_d, c%dsdz_d, &
-            c%dtdx_d, c%dtdy_d, c%dtdz_d, &
-            c%jacinv_d, c%Xh%w3_d, c%msh%nelv, &
+            c%metrics%drdx_d, c%metrics%drdy_d, c%metrics%drdz_d, &
+            c%metrics%dsdx_d, c%metrics%dsdy_d, c%metrics%dsdz_d, &
+            c%metrics%dtdx_d, c%metrics%dtdy_d, c%metrics%dtdz_d, &
+            c%metrics%jacinv_d, c%Xh%w3_d, c%msh%nelv, &
             c%Xh%lx, c%msh%gdim)
 
        ! copy to host only at initialization.
@@ -1214,20 +720,26 @@ contains
        if (c%msh%gdim .eq. 2) then
 
           do i = 1, ntot
-             c%G11(i, 1, 1, 1) = c%drdx(i, 1, 1, 1) * c%drdx(i, 1, 1, 1) &
-                  + c%drdy(i, 1, 1, 1) * c%drdy(i, 1, 1, 1)
+             c%G11(i, 1, 1, 1) = c%metrics%drdx(i, 1, 1, 1) &
+                  * c%metrics%drdx(i, 1, 1, 1) &
+                  + c%metrics%drdy(i, 1, 1, 1) * c%metrics%drdy(i, 1, 1, 1)
 
-             c%G22(i, 1, 1, 1) = c%dsdx(i, 1, 1, 1) * c%dsdx(i, 1, 1, 1) &
-                  + c%dsdy(i, 1, 1, 1) * c%dsdy(i, 1, 1, 1)
+             c%G22(i, 1, 1, 1) = c%metrics%dsdx(i, 1, 1, 1) &
+                  * c%metrics%dsdx(i, 1, 1, 1) &
+                  + c%metrics%dsdy(i, 1, 1, 1) * c%metrics%dsdy(i, 1, 1, 1)
 
-             c%G12(i, 1, 1, 1) = c%drdx(i, 1, 1, 1) * c%dsdx(i, 1, 1, 1) &
-                  + c%drdy(i, 1, 1, 1) * c%dsdy(i, 1, 1, 1)
+             c%G12(i, 1, 1, 1) = c%metrics%drdx(i, 1, 1, 1) &
+                  * c%metrics%dsdx(i, 1, 1, 1) &
+                  + c%metrics%drdy(i, 1, 1, 1) * c%metrics%dsdy(i, 1, 1, 1)
           end do
 
           do i = 1, ntot
-             c%G11(i, 1, 1, 1) = c%G11(i, 1, 1, 1) * c%jacinv(i, 1, 1, 1)
-             c%G22(i, 1, 1, 1) = c%G22(i, 1, 1, 1) * c%jacinv(i, 1, 1, 1)
-             c%G12(i, 1, 1, 1) = c%G12(i, 1, 1, 1) * c%jacinv(i, 1, 1, 1)
+             c%G11(i, 1, 1, 1) = c%G11(i, 1, 1, 1) &
+                  * c%metrics%jacinv(i, 1, 1, 1)
+             c%G22(i, 1, 1, 1) = c%G22(i, 1, 1, 1) &
+                  * c%metrics%jacinv(i, 1, 1, 1)
+             c%G12(i, 1, 1, 1) = c%G12(i, 1, 1, 1) &
+                  * c%metrics%jacinv(i, 1, 1, 1)
              c%G33(i, 1, 1, 1) = 0.0_rp
              c%G13(i, 1, 1, 1) = 0.0_rp
              c%G23(i, 1, 1, 1) = 0.0_rp
@@ -1245,46 +757,58 @@ contains
           !$omp parallel private(i)
           !$omp do
           do i = 1, ntot
-             c%G11(i, 1, 1, 1) = c%drdx(i, 1, 1, 1) * c%drdx(i, 1, 1, 1) &
-                  + c%drdy(i, 1, 1, 1) * c%drdy(i, 1, 1, 1) &
-                  + c%drdz(i, 1, 1, 1) * c%drdz(i, 1, 1, 1)
+             c%G11(i, 1, 1, 1) = c%metrics%drdx(i, 1, 1, 1) &
+                  * c%metrics%drdx(i, 1, 1, 1) &
+                  + c%metrics%drdy(i, 1, 1, 1) * c%metrics%drdy(i, 1, 1, 1) &
+                  + c%metrics%drdz(i, 1, 1, 1) * c%metrics%drdz(i, 1, 1, 1)
 
-             c%G22(i, 1, 1, 1) = c%dsdx(i, 1, 1, 1) * c%dsdx(i, 1, 1, 1) &
-                  + c%dsdy(i, 1, 1, 1) * c%dsdy(i, 1, 1, 1) &
-                  + c%dsdz(i, 1, 1, 1) * c%dsdz(i, 1, 1, 1)
+             c%G22(i, 1, 1, 1) = c%metrics%dsdx(i, 1, 1, 1) &
+                  * c%metrics%dsdx(i, 1, 1, 1) &
+                  + c%metrics%dsdy(i, 1, 1, 1) * c%metrics%dsdy(i, 1, 1, 1) &
+                  + c%metrics%dsdz(i, 1, 1, 1) * c%metrics%dsdz(i, 1, 1, 1)
 
-             c%G33(i, 1, 1, 1) = c%dtdx(i, 1, 1, 1) * c%dtdx(i, 1, 1, 1) &
-                  + c%dtdy(i, 1, 1, 1) * c%dtdy(i, 1, 1, 1) &
-                  + c%dtdz(i, 1, 1, 1) * c%dtdz(i, 1, 1, 1)
+             c%G33(i, 1, 1, 1) = c%metrics%dtdx(i, 1, 1, 1) &
+                  * c%metrics%dtdx(i, 1, 1, 1) &
+                  + c%metrics%dtdy(i, 1, 1, 1) * c%metrics%dtdy(i, 1, 1, 1) &
+                  + c%metrics%dtdz(i, 1, 1, 1) * c%metrics%dtdz(i, 1, 1, 1)
           end do
           !$omp end do
           !$omp do
           do i = 1, ntot
-             c%G11(i, 1, 1, 1) = c%G11(i, 1, 1, 1) * c%jacinv(i, 1, 1, 1)
-             c%G22(i, 1, 1, 1) = c%G22(i, 1, 1, 1) * c%jacinv(i, 1, 1, 1)
-             c%G33(i, 1, 1, 1) = c%G33(i, 1, 1, 1) * c%jacinv(i, 1, 1, 1)
+             c%G11(i, 1, 1, 1) = c%G11(i, 1, 1, 1) &
+                  * c%metrics%jacinv(i, 1, 1, 1)
+             c%G22(i, 1, 1, 1) = c%G22(i, 1, 1, 1) &
+                  * c%metrics%jacinv(i, 1, 1, 1)
+             c%G33(i, 1, 1, 1) = c%G33(i, 1, 1, 1) &
+                  * c%metrics%jacinv(i, 1, 1, 1)
           end do
           !$omp end do
           !$omp do
           do i = 1, ntot
-             c%G12(i, 1, 1, 1) = c%drdx(i, 1, 1, 1) * c%dsdx(i, 1, 1, 1) &
-                  + c%drdy(i, 1, 1, 1) * c%dsdy(i, 1, 1, 1) &
-                  + c%drdz(i, 1, 1, 1) * c%dsdz(i, 1, 1, 1)
+             c%G12(i, 1, 1, 1) = c%metrics%drdx(i, 1, 1, 1) &
+                  * c%metrics%dsdx(i, 1, 1, 1) &
+                  + c%metrics%drdy(i, 1, 1, 1) * c%metrics%dsdy(i, 1, 1, 1) &
+                  + c%metrics%drdz(i, 1, 1, 1) * c%metrics%dsdz(i, 1, 1, 1)
 
-             c%G13(i, 1, 1, 1) = c%drdx(i, 1, 1, 1) * c%dtdx(i, 1, 1, 1) &
-                  + c%drdy(i, 1, 1, 1) * c%dtdy(i, 1, 1, 1) &
-                  + c%drdz(i, 1, 1, 1) * c%dtdz(i, 1, 1, 1)
+             c%G13(i, 1, 1, 1) = c%metrics%drdx(i, 1, 1, 1) &
+                  * c%metrics%dtdx(i, 1, 1, 1) &
+                  + c%metrics%drdy(i, 1, 1, 1) * c%metrics%dtdy(i, 1, 1, 1) &
+                  + c%metrics%drdz(i, 1, 1, 1) * c%metrics%dtdz(i, 1, 1, 1)
 
-             c%G23(i, 1, 1, 1) = c%dsdx(i, 1, 1, 1) * c%dtdx(i, 1, 1, 1) &
-                  + c%dsdy(i, 1, 1, 1) * c%dtdy(i, 1, 1, 1) &
-                  + c%dsdz(i, 1, 1, 1) * c%dtdz(i, 1, 1, 1)
+             c%G23(i, 1, 1, 1) = c%metrics%dsdx(i, 1, 1, 1) &
+                  * c%metrics%dtdx(i, 1, 1, 1) &
+                  + c%metrics%dsdy(i, 1, 1, 1) * c%metrics%dtdy(i, 1, 1, 1) &
+                  + c%metrics%dsdz(i, 1, 1, 1) * c%metrics%dtdz(i, 1, 1, 1)
           end do
           !$omp end do
           !$omp do
           do i = 1, ntot
-             c%G12(i, 1, 1, 1) = c%G12(i, 1, 1, 1) * c%jacinv(i, 1, 1, 1)
-             c%G13(i, 1, 1, 1) = c%G13(i, 1, 1, 1) * c%jacinv(i, 1, 1, 1)
-             c%G23(i, 1, 1, 1) = c%G23(i, 1, 1, 1) * c%jacinv(i, 1, 1, 1)
+             c%G12(i, 1, 1, 1) = c%G12(i, 1, 1, 1) &
+                  * c%metrics%jacinv(i, 1, 1, 1)
+             c%G13(i, 1, 1, 1) = c%G13(i, 1, 1, 1) &
+                  * c%metrics%jacinv(i, 1, 1, 1)
+             c%G23(i, 1, 1, 1) = c%G23(i, 1, 1, 1) &
+                  * c%metrics%jacinv(i, 1, 1, 1)
           end do
           !$omp end do
           !$omp do
@@ -1819,7 +1343,8 @@ contains
     ntot = c%dof%size()
 
     if (NEKO_BCKND_DEVICE .eq. 1) then
-       call device_coef_generate_mass(c%B_d, c%Binv_d, c%jac_d, c%Xh%w3_d, &
+       call device_coef_generate_mass(c%B_d, c%Binv_d, c%metrics%jac_d, &
+            c%Xh%w3_d, &
             lxyz, c%msh%nelv)
        ! copy to host only at initialization.
        if (.not. c%coef_metrics_initialized) then
@@ -1833,7 +1358,7 @@ contains
        do e = 1, c%msh%nelv
           ! Here we need to handle things differently for axis symmetric elements
           do i = 1, lxyz
-             c%B(i,1,1,e) = c%jac(i,1,1,e) * c%Xh%w3(i,1,1)
+             c%B(i,1,1,e) = c%metrics%jac(i,1,1,e) * c%Xh%w3(i,1,1)
              c%Binv(i,1,1,e) = c%B(i,1,1,e)
           end do
        end do
@@ -1951,9 +1476,9 @@ contains
 
        call device_coef_generate_area_and_normal( &
             coef%area_d, coef%nx_d, coef%ny_d, coef%nz_d, &
-            coef%dxdr_d, coef%dydr_d, coef%dzdr_d, &
-            coef%dxds_d, coef%dyds_d, coef%dzds_d, &
-            coef%dxdt_d, coef%dydt_d, coef%dzdt_d, &
+            coef%metrics%dxdr_d, coef%metrics%dydr_d, coef%metrics%dzdr_d, &
+            coef%metrics%dxds_d, coef%metrics%dyds_d, coef%metrics%dzds_d, &
+            coef%metrics%dxdt_d, coef%metrics%dydt_d, coef%metrics%dzdt_d, &
             coef%Xh%wx_d, coef%Xh%wy_d, coef%Xh%wz_d, &
             lx, coef%msh%nelv, NEKO_EPS)
 
@@ -1980,14 +1505,17 @@ contains
        ! ds x dt
        !$omp do simd
        do i = 1, n
-          a(i, 1, 1, 1) = coef%dyds(i, 1, 1, 1) * coef%dzdt(i, 1, 1, 1) &
-               - coef%dzds(i, 1, 1, 1) * coef%dydt(i, 1, 1, 1)
+          a(i, 1, 1, 1) = coef%metrics%dyds(i, 1, 1, 1) &
+               * coef%metrics%dzdt(i, 1, 1, 1) &
+               - coef%metrics%dzds(i, 1, 1, 1) * coef%metrics%dydt(i, 1, 1, 1)
 
-          b(i, 1, 1, 1) = coef%dzds(i, 1, 1, 1) * coef%dxdt(i, 1, 1, 1) &
-               - coef%dxds(i, 1, 1, 1) * coef%dzdt(i, 1, 1, 1)
+          b(i, 1, 1, 1) = coef%metrics%dzds(i, 1, 1, 1) &
+               * coef%metrics%dxdt(i, 1, 1, 1) &
+               - coef%metrics%dxds(i, 1, 1, 1) * coef%metrics%dzdt(i, 1, 1, 1)
 
-          c(i, 1, 1, 1) = coef%dxds(i, 1, 1, 1) * coef%dydt(i, 1, 1, 1) &
-               - coef%dyds(i, 1, 1, 1) * coef%dxdt(i, 1, 1, 1)
+          c(i, 1, 1, 1) = coef%metrics%dxds(i, 1, 1, 1) &
+               * coef%metrics%dydt(i, 1, 1, 1) &
+               - coef%metrics%dyds(i, 1, 1, 1) * coef%metrics%dxdt(i, 1, 1, 1)
        end do
        !$omp end do simd
        !$omp do simd
@@ -2018,14 +1546,17 @@ contains
        ! dr x dt
        !$omp do simd
        do i = 1, n
-          a(i, 1, 1, 1) = coef%dydr(i, 1, 1, 1) * coef%dzdt(i, 1, 1, 1) &
-               - coef%dzdr(i, 1, 1, 1) * coef%dydt(i, 1, 1, 1)
+          a(i, 1, 1, 1) = coef%metrics%dydr(i, 1, 1, 1) &
+               * coef%metrics%dzdt(i, 1, 1, 1) &
+               - coef%metrics%dzdr(i, 1, 1, 1) * coef%metrics%dydt(i, 1, 1, 1)
 
-          b(i, 1, 1, 1) = coef%dzdr(i, 1, 1, 1) * coef%dxdt(i, 1, 1, 1) &
-               - coef%dxdr(i, 1, 1, 1) * coef%dzdt(i, 1, 1, 1)
+          b(i, 1, 1, 1) = coef%metrics%dzdr(i, 1, 1, 1) &
+               * coef%metrics%dxdt(i, 1, 1, 1) &
+               - coef%metrics%dxdr(i, 1, 1, 1) * coef%metrics%dzdt(i, 1, 1, 1)
 
-          c(i, 1, 1, 1) = coef%dxdr(i, 1, 1, 1) * coef%dydt(i, 1, 1, 1) &
-               - coef%dydr(i, 1, 1, 1) * coef%dxdt(i, 1, 1, 1)
+          c(i, 1, 1, 1) = coef%metrics%dxdr(i, 1, 1, 1) &
+               * coef%metrics%dydt(i, 1, 1, 1) &
+               - coef%metrics%dydr(i, 1, 1, 1) * coef%metrics%dxdt(i, 1, 1, 1)
        end do
        !$omp end do simd
        !$omp do simd
@@ -2055,14 +1586,17 @@ contains
        ! dr x ds
        !$omp do simd
        do i = 1, n
-          a(i, 1, 1, 1) = coef%dydr(i, 1, 1, 1) * coef%dzds(i, 1, 1, 1) &
-               - coef%dzdr(i, 1, 1, 1) * coef%dyds(i, 1, 1, 1)
+          a(i, 1, 1, 1) = coef%metrics%dydr(i, 1, 1, 1) &
+               * coef%metrics%dzds(i, 1, 1, 1) &
+               - coef%metrics%dzdr(i, 1, 1, 1) * coef%metrics%dyds(i, 1, 1, 1)
 
-          b(i, 1, 1, 1) = coef%dzdr(i, 1, 1, 1) * coef%dxds(i, 1, 1, 1) &
-               - coef%dxdr(i, 1, 1, 1) * coef%dzds(i, 1, 1, 1)
+          b(i, 1, 1, 1) = coef%metrics%dzdr(i, 1, 1, 1) &
+               * coef%metrics%dxds(i, 1, 1, 1) &
+               - coef%metrics%dxdr(i, 1, 1, 1) * coef%metrics%dzds(i, 1, 1, 1)
 
-          c(i, 1, 1, 1) = coef%dxdr(i, 1, 1, 1) * coef%dyds(i, 1, 1, 1) &
-               - coef%dydr(i, 1, 1, 1) * coef%dxds(i, 1, 1, 1)
+          c(i, 1, 1, 1) = coef%metrics%dxdr(i, 1, 1, 1) &
+               * coef%metrics%dyds(i, 1, 1, 1) &
+               - coef%metrics%dydr(i, 1, 1, 1) * coef%metrics%dxds(i, 1, 1, 1)
        end do
        !$omp end do simd
        !$omp do simd
@@ -2196,7 +1730,7 @@ contains
             'arrays, which COEF_OPERATOR releases')
     end if
 
-    call coef_generate_dxyzdrst(this)
+    call this%metrics%update()
     call coef_generate_geo(this)
     if (this%geo_compression) then
        call coef_generate_geo_compr(this, .false.)

@@ -584,7 +584,7 @@ contains
          coef => this%coef, &
          lx => this%lx, &
          nelv => this%coef%msh%nelv, &
-         jacinv => this%coef%jacinv, h2 => this%h2, &
+         jacinv => this%coef%metrics%jacinv, h2 => this%h2, &
          tau => this%tau, n1 => this%n1, &
          n2 => this%n2, n3 => this%n3)
 
@@ -597,47 +597,56 @@ contains
                      area_tmp = coef%get_area(1, l, k, i, j)
                      facet_factor(1, l + 1, k + 1, i) = area_tmp * tau * &
                           h2(1, l + 1, k + 1, i) * &
-                          (n1(1, l + 1, k + 1, i) * coef%drdx(1, l, k, i) + &
-                          n2(1, l + 1, k + 1, i) * coef%drdy(1, l, k, i) + &
-                          n3(1, l + 1, k + 1, i) * coef%drdz(1, l, k, i) ) &
+                          (n1(1, l + 1, k + 1, i) &
+                          * coef%metrics%drdx(1, l, k, i) + &
+                          n2(1, l + 1, k + 1, i) &
+                          * coef%metrics%drdy(1, l, k, i) + &
+                          n3(1, l + 1, k + 1, i) &
+                          * coef%metrics%drdz(1, l, k, i) ) &
                           * jacinv(1, l, k, i)
                   case (2)
                      area_tmp = coef%get_area(1, l, k, i, j)
                      facet_factor(lx + 2, l + 1, k + 1, i) = area_tmp * tau * &
                           h2(lx + 2, l + 1, k + 1, i) * &
                           (n1(lx + 2, l + 1, k + 1, i) * &
-                          coef%drdx(lx, l, k, i) + &
+                          coef%metrics%drdx(lx, l, k, i) + &
                           n2(lx + 2, l + 1, k + 1, i) * &
-                          coef%drdy(lx, l, k, i) + &
+                          coef%metrics%drdy(lx, l, k, i) + &
                           n3(lx + 2, l + 1, k + 1, i) * &
-                          coef%drdz(lx, l, k, i) ) &
+                          coef%metrics%drdz(lx, l, k, i) ) &
                           * jacinv(lx, l, k, i)
                   case (3)
                      area_tmp = coef%get_area(l, 1, k, i, j)
                      facet_factor(l + 1, 1, k + 1, i) = area_tmp * tau * &
                           h2(l + 1, 1, k + 1, i) * &
-                          (n1(l + 1, 1, k + 1, i) * coef%dsdx(l, 1, k, i) + &
-                          n2(l + 1, 1, k + 1, i) * coef%dsdy(l, 1, k, i) + &
-                          n3(l + 1, 1, k + 1, i) * coef%dsdz(l, 1, k, i) ) &
+                          (n1(l + 1, 1, k + 1, i) &
+                          * coef%metrics%dsdx(l, 1, k, i) + &
+                          n2(l + 1, 1, k + 1, i) &
+                          * coef%metrics%dsdy(l, 1, k, i) + &
+                          n3(l + 1, 1, k + 1, i) &
+                          * coef%metrics%dsdz(l, 1, k, i) ) &
                           * jacinv(l, 1, k, i)
                   case (4)
                      area_tmp = coef%get_area(l, 1, k, i, j)
                      facet_factor(l + 1, lx + 2, k + 1, i) = area_tmp * tau * &
                           h2(l + 1, lx + 2, k + 1, i) * &
                           (n1(l + 1, lx + 2, k + 1, i) * &
-                          coef%dsdx(l, lx, k, i) + &
+                          coef%metrics%dsdx(l, lx, k, i) + &
                           n2(l + 1, lx + 2, k + 1, i) * &
-                          coef%dsdy(l, lx, k, i) + &
+                          coef%metrics%dsdy(l, lx, k, i) + &
                           n3(l + 1, lx + 2, k + 1, i) * &
-                          coef%dsdz(l, lx, k, i) ) &
+                          coef%metrics%dsdz(l, lx, k, i) ) &
                           * jacinv(l, lx, k, i)
                   case (5)
                      area_tmp = coef%get_area(l, k, 1, i, j)
                      facet_factor(l + 1, k + 1, 1, i) = area_tmp * tau * &
                           h2(l + 1, k + 1, 1, i) * &
-                          (n1(l + 1, k + 1, 1, i) * coef%dtdx(l, k, 1, i) + &
-                          n2(l + 1, k + 1, 1, i) * coef%dtdy(l, k, 1, i) + &
-                          n3(l + 1, k + 1, 1, i) * coef%dtdz(l, k, 1, i) ) &
+                          (n1(l + 1, k + 1, 1, i) &
+                          * coef%metrics%dtdx(l, k, 1, i) + &
+                          n2(l + 1, k + 1, 1, i) &
+                          * coef%metrics%dtdy(l, k, 1, i) + &
+                          n3(l + 1, k + 1, 1, i) &
+                          * coef%metrics%dtdz(l, k, 1, i) ) &
                           * jacinv(l, k, 1, i)
                   case (6)
                      area_tmp = coef%get_area(l, k, 1, i, j)
@@ -645,11 +654,11 @@ contains
                           h2(l + 1, k + 1, lx + 2, i) * &
                           ( &
                           n1(l + 1, k + 1, lx + 2, i) * &
-                          coef%dtdx(l, k, lx, i) + &
+                          coef%metrics%dtdx(l, k, lx, i) + &
                           n2(l + 1, k + 1, lx + 2, i) * &
-                          coef%dtdy(l, k, lx, i) + &
+                          coef%metrics%dtdy(l, k, lx, i) + &
                           n3(l + 1, k + 1, lx + 2, i) * &
-                          coef%dtdz(l, k, lx, i) &
+                          coef%metrics%dtdz(l, k, lx, i) &
                           ) &
                           * jacinv(l, k, lx, i)
                   case default
@@ -922,12 +931,12 @@ contains
     class(gradient_jump_penalty_t), intent(inout) :: this
     type(field_t), intent(in) :: s
 
-    call dudxyz(this%grad1, s%x, this%coef%drdx, &
-         this%coef%dsdx, this%coef%dtdx, this%coef)
-    call dudxyz(this%grad2, s%x, this%coef%drdy, &
-         this%coef%dsdy, this%coef%dtdy, this%coef)
-    call dudxyz(this%grad3, s%x, this%coef%drdz, &
-         this%coef%dsdz, this%coef%dtdz, this%coef)
+    call dudxyz(this%grad1, s%x, this%coef%metrics%drdx, &
+         this%coef%metrics%dsdx, this%coef%metrics%dtdx, this%coef)
+    call dudxyz(this%grad2, s%x, this%coef%metrics%drdy, &
+         this%coef%metrics%dsdy, this%coef%metrics%dtdy, this%coef)
+    call dudxyz(this%grad3, s%x, this%coef%metrics%drdz, &
+         this%coef%metrics%dsdz, this%coef%metrics%dtdz, this%coef)
 
     if (NEKO_BCKND_DEVICE .eq. 1) then
        call device_pick_facet_value_hex(this%flux1_d, this%grad1_d, &

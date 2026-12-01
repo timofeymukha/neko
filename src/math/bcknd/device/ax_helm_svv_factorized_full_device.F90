@@ -134,17 +134,19 @@ contains
     call hip_ax_helm_svv_factorized_full(au_d, av_d, aw_d, u_d, v_d, w_d, &
          Xh%dx_d, Xh%dy_d, Xh%dz_d, coef%h1_d, &
          this%svv%Br_d, this%svv%Bs_d, this%svv%Bt_d, this%svv%h1_d, &
-         coef%drdx_d, coef%drdy_d, coef%drdz_d, &
-         coef%dsdx_d, coef%dsdy_d, coef%dsdz_d, &
-         coef%dtdx_d, coef%dtdy_d, coef%dtdz_d, coef%jacinv_d, &
+         coef%metrics%drdx_d, coef%metrics%drdy_d, coef%metrics%drdz_d, &
+         coef%metrics%dsdx_d, coef%metrics%dsdy_d, coef%metrics%dsdz_d, &
+         coef%metrics%dtdx_d, coef%metrics%dtdy_d, coef%metrics%dtdz_d, &
+         coef%metrics%jacinv_d, &
          Xh%w3_d, msh%nelv, Xh%lx)
 #elif HAVE_CUDA
     call cuda_ax_helm_svv_factorized_full(au_d, av_d, aw_d, u_d, v_d, w_d, &
          Xh%dx_d, Xh%dy_d, Xh%dz_d, coef%h1_d, &
          this%svv%Br_d, this%svv%Bs_d, this%svv%Bt_d, this%svv%h1_d, &
-         coef%drdx_d, coef%drdy_d, coef%drdz_d, &
-         coef%dsdx_d, coef%dsdy_d, coef%dsdz_d, &
-         coef%dtdx_d, coef%dtdy_d, coef%dtdz_d, coef%jacinv_d, &
+         coef%metrics%drdx_d, coef%metrics%drdy_d, coef%metrics%drdz_d, &
+         coef%metrics%dsdx_d, coef%metrics%dsdy_d, coef%metrics%dsdz_d, &
+         coef%metrics%dtdx_d, coef%metrics%dtdy_d, coef%metrics%dtdz_d, &
+         coef%metrics%jacinv_d, &
          Xh%w3_d, msh%nelv, Xh%lx)
 #elif HAVE_OPENCL
     call neko_error('OPENCL is not implemented for factorized full SVV')

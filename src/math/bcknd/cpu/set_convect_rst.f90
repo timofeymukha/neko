@@ -43,9 +43,12 @@ contains
          intent(inout) :: cr, cs, ct
     real(kind=rp), dimension(Xh%lxyz, coef%msh%nelv), &
          intent(in) :: cx, cy, cz
-    associate(drdx => coef%drdx, drdy => coef%drdy, drdz => coef%drdz, &
-         dsdx => coef%dsdx, dsdy => coef%dsdy, dsdz => coef%dsdz, &
-         dtdx => coef%dtdx, dtdy => coef%dtdy, dtdz => coef%dtdz, &
+    associate(drdx => coef%metrics%drdx, drdy => coef%metrics%drdy, &
+         drdz => coef%metrics%drdz, &
+         dsdx => coef%metrics%dsdx, dsdy => coef%metrics%dsdy, &
+         dsdz => coef%metrics%dsdz, &
+         dtdx => coef%metrics%dtdx, dtdy => coef%metrics%dtdy, &
+         dtdz => coef%metrics%dtdz, &
          nelv => coef%msh%nelv, lx => Xh%lx, w3 => Xh%w3)
 
       !$omp parallel

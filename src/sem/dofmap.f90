@@ -56,8 +56,11 @@ module dofmap
   private
 
   type, public :: dofmap_t
-     integer(kind=i8), allocatable :: dof(:,:,:,:) !< Mapping to unique dof
-     logical, allocatable :: shared_dof(:,:,:,:) !< True if the dof is shared
+     !> Unique global ids for each dof on element surfaces (corners, edges,
+     ! faces). Zero-valued for dofs in the interior of the element.
+     integer(kind=i8), allocatable :: dof(:,:,:,:)
+     !> True if the dof is shared across ranks.
+     logical, allocatable :: shared_dof(:,:,:,:)
      type(tensor4_t) :: x !< Mapping to x-coordinates
      type(tensor4_t) :: y !< Mapping to y-coordinates
      type(tensor4_t) :: z !< Mapping to z-coordinates
@@ -212,7 +215,7 @@ contains
          int(this%msh%glb_nelv, i8)
   end function dofmap_global_size
 
-  !> Assign numbers to each dofs on points
+  !> Assign numbers to each dofs on points of the element mesh.
   subroutine dofmap_number_points(this)
     type(dofmap_t), target :: this
     integer :: il, jl, ix, iy, iz
@@ -221,12 +224,28 @@ contains
 
     msh => this%msh
     Xh => this%Xh
+
+    ! Loop over the corners of each element. Relies on corner ordering of
+    ! hex_t to map a linear point index into a triple, where each values is
+    ! either 1 or Xh%lx (or Xh%ly, or Xh%lz but they are the same). The %dof
+    ! gets assigned the global point id, which comes from the mesh. Periodicity
+    ! is already handled by the mesh. The shared_dof is also set based on the
+    ! mesh. NB: "shared" refers to ranks in a parallel run, not elements.
+
     !$omp parallel do private(il,jl,ix,iy,iz)
     do il = 1, msh%nelv
        do jl = 1, msh%npts
+
+          ! The factors inside the first set of () is either 0 or 1.
+          ! The expressions are based on a decomposition
+          ! jl - 1 = ix + iy * 2 + iz * 4, where ix, iy, iz are {0, 1},
+          ! i.e. a linear to triple mapping of the 8 corners of a hexahedron.
+          ! Can aslo be seen as a base 2 representation of jl - 1, where
+          ! the opeartions extract the values of each of the 3 bits.
           ix = mod(jl - 1, 2) * (Xh%lx - 1) + 1
           iy = (mod(jl - 1, 4)/2) * (Xh%ly - 1) + 1
           iz = ((jl - 1)/4) * (Xh%lz - 1) + 1
+
           this%dof(ix, iy, iz, il) = int(msh%elements(il)%e%pts(jl)%p%id(), i8)
           this%shared_dof(ix, iy, iz, il) = msh%is_shared_point(il, jl)
        end do
@@ -252,6 +271,10 @@ contains
     num_dofs_edges(1) = int(Xh%lx - 2, i8)
     num_dofs_edges(2) = int(Xh%ly - 2, i8)
     num_dofs_edges(3) = int(Xh%lz - 2, i8)
+
+    ! The offset for the ids of the dofs on the edges. Here msh%glb_mpts is the
+    ! total global number of the mesh point ids, so this way we are sure we will
+    ! not overlap.
     edge_offset = int(msh%glb_mpts, i8) + int(1, i8)
 
     !$omp parallel do private(i,j,k,global_id,edge_id,shared_dof)
@@ -262,13 +285,33 @@ contains
           !
           ! Number edges in r-direction
           !
+
+          ! The code is essentially repeated for each edge, so it is enough to
+          ! explain the first one.
+
+          ! The mesh already tells us whether the edge data is shared across
+          ! ranks, and its global id. We need ids for the dofs on the edge,
+          ! excluding the end-points, which are handled in dofmap_number_points.
+
+          ! The second argument is the edge number as per hex_t ordering. So
+          ! edges 1,2,3,4 are in the r-direction, for example.
           shared_dof = msh%is_shared_edge(i, 1)
           global_id = msh%get_global_edge(i, 1)
+          ! The edge_id is the starting id for the dofs on this edge.
           edge_id = edge_offset + int((global_id - 1), i8) * num_dofs_edges(1)
-          !Reverse order of tranversal if edge is reversed
+
+          ! Reverse order of tranversal if edge is reversed. This is to ensure
+          ! that two elemets that share the edge and potentially have opposite
+          ! "r" directions, will still number the dofs on the edge with the same
+          ! ids.
           if (this%dof(1,1,1,i) .gt. this%dof(Xh%lx, 1, 1, i)) then
              do concurrent (j = 2:Xh%lx - 1)
                 k = Xh%lx+1-j
+                ! Here the indexing on the lhs is based on the edge we are
+                ! treating, in this case along r at mininum s and t.
+                ! Note that j indices into the node number along the edge,
+                ! and j-2 gives a zero-based index to generate the id, with
+                ! edge_id as a starting point.
                 this%dof(k, 1, 1, i) = edge_id + (j-2)
                 this%shared_dof(k, 1, 1, i) = shared_dof
              end do
@@ -393,7 +436,7 @@ contains
           if (this%dof(Xh%lx, 1, Xh%lz, i) .gt. &
                this%dof(Xh%lx, Xh%ly, Xh%lz, i)) then
              do concurrent (j = 2:Xh%ly - 1)
-                k = Xh%lz+1-j
+                k = Xh%ly+1-j
                 this%dof(Xh%lx, k, Xh%lz, i) = edge_id + (j-2)
                 this%shared_dof(Xh%lx, k, Xh%lz, i) = shared_dof
              end do
@@ -753,6 +796,9 @@ contains
        n_edge = 4
     end if
 
+    ! First trilinear mapping for all the elemeents, i.e. assuming straight
+    ! edges.
+
     !$omp parallel do
     do i = 1, msh%nelv
        call dofmap_xyzlin(Xh, msh, msh%elements(i)%e, this%x%x(1,1,1,i), &
@@ -765,19 +811,23 @@ contains
        el_idx = msh%curve%curve_el(i)%el_idx
        curve_type = msh%curve%curve_el(i)%curve_type
        curve_data_tot = msh%curve%curve_el(i)%curve_data
+
        do j = 1, n_edge
           if (curve_type(j) .eq. 4) then
              midpoint = .true.
           end if
        end do
+
        if (midpoint .and. Xh%lx .gt. 2) then
           call dofmap_xyzquad(Xh, msh, msh%elements(el_idx)%e, &
                this%x%x(1, 1, 1, el_idx), this%y%x(1, 1, 1, el_idx), &
                this%z%x(1 ,1, 1, el_idx), curve_type, curve_data_tot)
        end if
     end do
+
     do i = 1, msh%curve%size
        el_idx = msh%curve%curve_el(i)%el_idx
+
        do j = 1, 8
           if (msh%curve%curve_el(i)%curve_type(j) .eq. 3) then
              rp_curve_data = msh%curve%curve_el(i)%curve_data(1:5,j)
@@ -789,6 +839,8 @@ contains
           end if
        end do
     end do
+
+    ! User-defined deformation.
     if (associated(msh%apply_deform)) then
        call msh%apply_deform(this%x%x, this%y%x, this%z%x, Xh%lx, Xh%ly, Xh%lz)
     end if
@@ -827,6 +879,7 @@ contains
     w = 0d0
     call copy(zgml(1,1), Xh%zg(1,1), Xh%lx)
     call copy(zgml(1,2), Xh%zg(1,2), Xh%ly)
+
     if (msh%gdim .gt. 2) then
        call copy(zgml(1,3), Xh%zg(1,3), Xh%lz)
     end if

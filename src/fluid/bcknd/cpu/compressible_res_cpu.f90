@@ -447,10 +447,13 @@ contains
               rhs_m_x(1,el), rhs_m_y(1,el), rhs_m_z(1,el), rhs_E(1,el), &
               rho(1,el), m_x(1,el), m_y(1,el), m_z(1,el), E(1,el), p(1,el), &
               u(1,el), v(1,el), w(1,el), &
-              coef%drdx(1,1,1,el), coef%dsdx(1,1,1,el), coef%dtdx(1,1,1,el), &
-              coef%drdy(1,1,1,el), coef%dsdy(1,1,1,el), coef%dtdy(1,1,1,el), &
-              coef%drdz(1,1,1,el), coef%dsdz(1,1,1,el), coef%dtdz(1,1,1,el), &
-              coef%jacinv(1,1,1,el), Xh%dx, Xh%dy, Xh%dz, f, fr, fs, ft)
+              coef%metrics%drdx(1,1,1,el), coef%metrics%dsdx(1,1,1,el), &
+              coef%metrics%dtdx(1,1,1,el), &
+              coef%metrics%drdy(1,1,1,el), coef%metrics%dsdy(1,1,1,el), &
+              coef%metrics%dtdy(1,1,1,el), &
+              coef%metrics%drdz(1,1,1,el), coef%metrics%dsdz(1,1,1,el), &
+              coef%metrics%dtdz(1,1,1,el), &
+              coef%metrics%jacinv(1,1,1,el), Xh%dx, Xh%dy, Xh%dz, f, fr, fs, ft)
       end do
       !$omp end do
       deallocate(f, fr, fs, ft)

@@ -120,15 +120,24 @@ contains
     nel = coef%msh%nelv
     n_GL = nel*this%Xh_GL%lxyz
     n = nel*coef%Xh%lxyz
-    call this%GLL_to_GL%map(this%coef_GL%drdx, coef%drdx, nel, this%Xh_GL)
-    call this%GLL_to_GL%map(this%coef_GL%dsdx, coef%dsdx, nel, this%Xh_GL)
-    call this%GLL_to_GL%map(this%coef_GL%dtdx, coef%dtdx, nel, this%Xh_GL)
-    call this%GLL_to_GL%map(this%coef_GL%drdy, coef%drdy, nel, this%Xh_GL)
-    call this%GLL_to_GL%map(this%coef_GL%dsdy, coef%dsdy, nel, this%Xh_GL)
-    call this%GLL_to_GL%map(this%coef_GL%dtdy, coef%dtdy, nel, this%Xh_GL)
-    call this%GLL_to_GL%map(this%coef_GL%drdz, coef%drdz, nel, this%Xh_GL)
-    call this%GLL_to_GL%map(this%coef_GL%dsdz, coef%dsdz, nel, this%Xh_GL)
-    call this%GLL_to_GL%map(this%coef_GL%dtdz, coef%dtdz, nel, this%Xh_GL)
+    call this%GLL_to_GL%map(this%coef_GL%metrics%drdx, coef%metrics%drdx, nel, &
+         this%Xh_GL)
+    call this%GLL_to_GL%map(this%coef_GL%metrics%dsdx, coef%metrics%dsdx, nel, &
+         this%Xh_GL)
+    call this%GLL_to_GL%map(this%coef_GL%metrics%dtdx, coef%metrics%dtdx, nel, &
+         this%Xh_GL)
+    call this%GLL_to_GL%map(this%coef_GL%metrics%drdy, coef%metrics%drdy, nel, &
+         this%Xh_GL)
+    call this%GLL_to_GL%map(this%coef_GL%metrics%dsdy, coef%metrics%dsdy, nel, &
+         this%Xh_GL)
+    call this%GLL_to_GL%map(this%coef_GL%metrics%dtdy, coef%metrics%dtdy, nel, &
+         this%Xh_GL)
+    call this%GLL_to_GL%map(this%coef_GL%metrics%drdz, coef%metrics%drdz, nel, &
+         this%Xh_GL)
+    call this%GLL_to_GL%map(this%coef_GL%metrics%dsdz, coef%metrics%dsdz, nel, &
+         this%Xh_GL)
+    call this%GLL_to_GL%map(this%coef_GL%metrics%dtdz, coef%metrics%dtdz, nel, &
+         this%Xh_GL)
     if ((NEKO_BCKND_HIP .eq. 1) .or. (NEKO_BCKND_CUDA .eq. 1) .or. &
          (NEKO_BCKND_OPENCL .eq. 1) .or. (NEKO_BCKND_METAL .eq. 1) .or. &
          (NEKO_BCKND_SX .eq. 1) .or. (NEKO_BCKND_XSMM .eq. 1)) then
@@ -663,17 +672,26 @@ contains
     if (.not. moving_boundary) return
 
     nel = coef%msh%nelv
-    call this%GLL_to_GL%map(this%coef_GL%drdx, coef%drdx, nel, this%Xh_GL)
-    call this%GLL_to_GL%map(this%coef_GL%dsdx, coef%dsdx, nel, this%Xh_GL)
-    call this%GLL_to_GL%map(this%coef_GL%dtdx, coef%dtdx, nel, this%Xh_GL)
+    call this%GLL_to_GL%map(this%coef_GL%metrics%drdx, coef%metrics%drdx, nel, &
+         this%Xh_GL)
+    call this%GLL_to_GL%map(this%coef_GL%metrics%dsdx, coef%metrics%dsdx, nel, &
+         this%Xh_GL)
+    call this%GLL_to_GL%map(this%coef_GL%metrics%dtdx, coef%metrics%dtdx, nel, &
+         this%Xh_GL)
 
-    call this%GLL_to_GL%map(this%coef_GL%drdy, coef%drdy, nel, this%Xh_GL)
-    call this%GLL_to_GL%map(this%coef_GL%dsdy, coef%dsdy, nel, this%Xh_GL)
-    call this%GLL_to_GL%map(this%coef_GL%dtdy, coef%dtdy, nel, this%Xh_GL)
+    call this%GLL_to_GL%map(this%coef_GL%metrics%drdy, coef%metrics%drdy, nel, &
+         this%Xh_GL)
+    call this%GLL_to_GL%map(this%coef_GL%metrics%dsdy, coef%metrics%dsdy, nel, &
+         this%Xh_GL)
+    call this%GLL_to_GL%map(this%coef_GL%metrics%dtdy, coef%metrics%dtdy, nel, &
+         this%Xh_GL)
 
-    call this%GLL_to_GL%map(this%coef_GL%drdz, coef%drdz, nel, this%Xh_GL)
-    call this%GLL_to_GL%map(this%coef_GL%dsdz, coef%dsdz, nel, this%Xh_GL)
-    call this%GLL_to_GL%map(this%coef_GL%dtdz, coef%dtdz, nel, this%Xh_GL)
+    call this%GLL_to_GL%map(this%coef_GL%metrics%drdz, coef%metrics%drdz, nel, &
+         this%Xh_GL)
+    call this%GLL_to_GL%map(this%coef_GL%metrics%dsdz, coef%metrics%dsdz, nel, &
+         this%Xh_GL)
+    call this%GLL_to_GL%map(this%coef_GL%metrics%dtdz, coef%metrics%dtdz, nel, &
+         this%Xh_GL)
 
   end subroutine recompute_metrics_dealias
 

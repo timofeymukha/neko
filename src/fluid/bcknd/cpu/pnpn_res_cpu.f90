@@ -113,9 +113,12 @@ contains
     end do
     !$omp end parallel do
 
-    call cdtp(wa1%x, ta1%x, c_Xh%drdx, c_Xh%dsdx, c_Xh%dtdx, c_Xh)
-    call cdtp(wa2%x, ta2%x, c_Xh%drdy, c_Xh%dsdy, c_Xh%dtdy, c_Xh)
-    call cdtp(wa3%x, ta3%x, c_Xh%drdz, c_Xh%dsdz, c_Xh%dtdz, c_Xh)
+    call cdtp(wa1%x, ta1%x, c_Xh%metrics%drdx, c_Xh%metrics%dsdx, &
+         c_Xh%metrics%dtdx, c_Xh)
+    call cdtp(wa2%x, ta2%x, c_Xh%metrics%drdy, c_Xh%metrics%dsdy, &
+         c_Xh%metrics%dtdy, c_Xh)
+    call cdtp(wa3%x, ta3%x, c_Xh%metrics%drdz, c_Xh%metrics%dsdz, &
+         c_Xh%metrics%dtdz, c_Xh)
 
     call Ax%compute(p_res%x, p%x, c_Xh, p%msh, p%Xh)
 

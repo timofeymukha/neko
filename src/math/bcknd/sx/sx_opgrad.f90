@@ -48,128 +48,128 @@ contains
         case (18)
          call sx_opgrad_lx18(ux, uy, uz, u, &
               Xh%dx, Xh%dy, Xh%dz, &
-              coef%drdx, coef%dsdx, coef%dtdx, &
-              coef%drdy, coef%dsdy, coef%dtdy, &
-              coef%drdz, coef%dsdz, coef%dtdz, &
+              coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+              coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+              coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
               Xh%w3, msh%nelv)
         case (17)
          call sx_opgrad_lx17(ux, uy, uz, u, &
               Xh%dx, Xh%dy, Xh%dz, &
-              coef%drdx, coef%dsdx, coef%dtdx, &
-              coef%drdy, coef%dsdy, coef%dtdy, &
-              coef%drdz, coef%dsdz, coef%dtdz, &
+              coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+              coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+              coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
               Xh%w3, msh%nelv)
         case (16)
          call sx_opgrad_lx16(ux, uy, uz, u, &
               Xh%dx, Xh%dy, Xh%dz, &
-              coef%drdx, coef%dsdx, coef%dtdx, &
-              coef%drdy, coef%dsdy, coef%dtdy, &
-              coef%drdz, coef%dsdz, coef%dtdz, &
+              coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+              coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+              coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
               Xh%w3, msh%nelv)
         case (15)
          call sx_opgrad_lx15(ux, uy, uz, u, &
               Xh%dx, Xh%dy, Xh%dz, &
-              coef%drdx, coef%dsdx, coef%dtdx, &
-              coef%drdy, coef%dsdy, coef%dtdy, &
-              coef%drdz, coef%dsdz, coef%dtdz, &
+              coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+              coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+              coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
               Xh%w3, msh%nelv)
         case (14)
          call sx_opgrad_lx14(ux, uy, uz, u, &
               Xh%dx, Xh%dy, Xh%dz, &
-              coef%drdx, coef%dsdx, coef%dtdx, &
-              coef%drdy, coef%dsdy, coef%dtdy, &
-              coef%drdz, coef%dsdz, coef%dtdz, &
+              coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+              coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+              coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
               Xh%w3, msh%nelv)
         case (13)
          call sx_opgrad_lx13(ux, uy, uz, u, &
               Xh%dx, Xh%dy, Xh%dz, &
-              coef%drdx, coef%dsdx, coef%dtdx, &
-              coef%drdy, coef%dsdy, coef%dtdy, &
-              coef%drdz, coef%dsdz, coef%dtdz, &
+              coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+              coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+              coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
               Xh%w3, msh%nelv)
         case (12)
          call sx_opgrad_lx12(ux, uy, uz, u, &
               Xh%dx, Xh%dy, Xh%dz, &
-              coef%drdx, coef%dsdx, coef%dtdx, &
-              coef%drdy, coef%dsdy, coef%dtdy, &
-              coef%drdz, coef%dsdz, coef%dtdz, &
+              coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+              coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+              coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
               Xh%w3, msh%nelv)
         case (11)
          call sx_opgrad_lx11(ux, uy, uz, u, &
               Xh%dx, Xh%dy, Xh%dz, &
-              coef%drdx, coef%dsdx, coef%dtdx, &
-              coef%drdy, coef%dsdy, coef%dtdy, &
-              coef%drdz, coef%dsdz, coef%dtdz, &
+              coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+              coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+              coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
               Xh%w3, msh%nelv)
         case (10)
          call sx_opgrad_lx10(ux, uy, uz, u, &
               Xh%dx, Xh%dy, Xh%dz, &
-              coef%drdx, coef%dsdx, coef%dtdx, &
-              coef%drdy, coef%dsdy, coef%dtdy, &
-              coef%drdz, coef%dsdz, coef%dtdz, &
+              coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+              coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+              coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
               Xh%w3, msh%nelv)
         case (9)
          call sx_opgrad_lx9(ux, uy, uz, u, &
               Xh%dx, Xh%dy, Xh%dz, &
-              coef%drdx, coef%dsdx, coef%dtdx, &
-              coef%drdy, coef%dsdy, coef%dtdy, &
-              coef%drdz, coef%dsdz, coef%dtdz, &
+              coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+              coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+              coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
               Xh%w3, msh%nelv)
         case (8)
          call sx_opgrad_lx8(ux, uy, uz, u, &
               Xh%dx, Xh%dy, Xh%dz, &
-              coef%drdx, coef%dsdx, coef%dtdx, &
-              coef%drdy, coef%dsdy, coef%dtdy, &
-              coef%drdz, coef%dsdz, coef%dtdz, &
+              coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+              coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+              coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
               Xh%w3, msh%nelv)
         case (7)
          call sx_opgrad_lx7(ux, uy, uz, u, &
               Xh%dx, Xh%dy, Xh%dz, &
-              coef%drdx, coef%dsdx, coef%dtdx, &
-              coef%drdy, coef%dsdy, coef%dtdy, &
-              coef%drdz, coef%dsdz, coef%dtdz, &
+              coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+              coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+              coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
               Xh%w3, msh%nelv)
         case (6)
          call sx_opgrad_lx6(ux, uy, uz, u, &
               Xh%dx, Xh%dy, Xh%dz, &
-              coef%drdx, coef%dsdx, coef%dtdx, &
-              coef%drdy, coef%dsdy, coef%dtdy, &
-              coef%drdz, coef%dsdz, coef%dtdz, &
+              coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+              coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+              coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
               Xh%w3, msh%nelv)
         case (5)
          call sx_opgrad_lx5(ux, uy, uz, u, &
               Xh%dx, Xh%dy, Xh%dz, &
-              coef%drdx, coef%dsdx, coef%dtdx, &
-              coef%drdy, coef%dsdy, coef%dtdy, &
-              coef%drdz, coef%dsdz, coef%dtdz, &
+              coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+              coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+              coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
               Xh%w3, msh%nelv)
         case (4)
          call sx_opgrad_lx4(ux, uy, uz, u, &
               Xh%dx, Xh%dy, Xh%dz, &
-              coef%drdx, coef%dsdx, coef%dtdx, &
-              coef%drdy, coef%dsdy, coef%dtdy, &
-              coef%drdz, coef%dsdz, coef%dtdz, &
+              coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+              coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+              coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
               Xh%w3, msh%nelv)
         case (3)
          call sx_opgrad_lx3(ux, uy, uz, u, &
               Xh%dx, Xh%dy, Xh%dz, &
-              coef%drdx, coef%dsdx, coef%dtdx, &
-              coef%drdy, coef%dsdy, coef%dtdy, &
-              coef%drdz, coef%dsdz, coef%dtdz, &
+              coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+              coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+              coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
               Xh%w3, msh%nelv)
         case (2)
          call sx_opgrad_lx2(ux, uy, uz, u, &
               Xh%dx, Xh%dy, Xh%dz, &
-              coef%drdx, coef%dsdx, coef%dtdx, &
-              coef%drdy, coef%dsdy, coef%dtdy, &
-              coef%drdz, coef%dsdz, coef%dtdz, &
+              coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+              coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+              coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
               Xh%w3, msh%nelv)
         case default
          call sx_opgrad_lx(ux, uy, uz, u, &
               Xh%dx, Xh%dy, Xh%dz, &
-              coef%drdx, coef%dsdx, coef%dtdx, &
-              coef%drdy, coef%dsdy, coef%dtdy, &
-              coef%drdz, coef%dsdz, coef%dtdz, &
+              coef%metrics%drdx, coef%metrics%dsdx, coef%metrics%dtdx, &
+              coef%metrics%drdy, coef%metrics%dsdy, coef%metrics%dtdy, &
+              coef%metrics%drdz, coef%metrics%dsdz, coef%metrics%dtdz, &
               Xh%w3, msh%nelv, Xh%lx)
       end select
     end associate

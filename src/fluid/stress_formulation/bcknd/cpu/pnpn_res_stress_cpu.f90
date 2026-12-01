@@ -97,9 +97,12 @@ contains
 
 
     ! Gradient of viscosity
-    call dudxyz(ta1%x, mu%x, c_Xh%drdx, c_Xh%dsdx, c_Xh%dtdx, c_Xh)
-    call dudxyz(ta2%x, mu%x, c_Xh%drdy, c_Xh%dsdy, c_Xh%dtdy, c_Xh)
-    call dudxyz(ta3%x, mu%x, c_Xh%drdz, c_Xh%dsdz, c_Xh%dtdz, c_Xh)
+    call dudxyz(ta1%x, mu%x, c_Xh%metrics%drdx, c_Xh%metrics%dsdx, &
+         c_Xh%metrics%dtdx, c_Xh)
+    call dudxyz(ta2%x, mu%x, c_Xh%metrics%drdy, c_Xh%metrics%dsdy, &
+         c_Xh%metrics%dtdy, c_Xh)
+    call dudxyz(ta3%x, mu%x, c_Xh%metrics%drdz, c_Xh%metrics%dsdz, &
+         c_Xh%metrics%dtdz, c_Xh)
 
     ! Subtract the two terms of the viscous stress to get
     ! \nabla x \nabla u - S^T \nabla \mu, and form
@@ -152,9 +155,12 @@ contains
     !$omp end parallel do
 
     ! Compute the components of the divergence of the rhs
-    call cdtp(wa1%x, ta1%x, c_Xh%drdx, c_Xh%dsdx, c_Xh%dtdx, c_Xh)
-    call cdtp(wa2%x, ta2%x, c_Xh%drdy, c_Xh%dsdy, c_Xh%dtdy, c_Xh)
-    call cdtp(wa3%x, ta3%x, c_Xh%drdz, c_Xh%dsdz, c_Xh%dtdz, c_Xh)
+    call cdtp(wa1%x, ta1%x, c_Xh%metrics%drdx, c_Xh%metrics%dsdx, &
+         c_Xh%metrics%dtdx, c_Xh)
+    call cdtp(wa2%x, ta2%x, c_Xh%metrics%drdy, c_Xh%metrics%dsdy, &
+         c_Xh%metrics%dtdy, c_Xh)
+    call cdtp(wa3%x, ta3%x, c_Xh%metrics%drdz, c_Xh%metrics%dsdz, &
+         c_Xh%metrics%dtdz, c_Xh)
 
     ! The laplacian of the pressure
     call Ax%compute(p_res%x, p%x, c_Xh, p%msh, p%Xh)

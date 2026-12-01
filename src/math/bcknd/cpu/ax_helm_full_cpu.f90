@@ -79,87 +79,101 @@ contains
     case (14)
        call ax_helm_stress_lx14(au, av, aw, u, v, w, Xh%dx, Xh%dy, Xh%dz, &
             Xh%dxt, Xh%dyt, Xh%dzt, coef%h1, coef%h2, &
-            coef%drdx, coef%drdy, coef%drdz, coef%dsdx, coef%dsdy, coef%dsdz, &
-            coef%dtdx, coef%dtdy, coef%dtdz, &
-            coef%B, coef%ifh2, coef%jacinv, Xh%w3, msh%nelv)
+            coef%metrics%drdx, coef%metrics%drdy, coef%metrics%drdz, &
+            coef%metrics%dsdx, coef%metrics%dsdy, coef%metrics%dsdz, &
+            coef%metrics%dtdx, coef%metrics%dtdy, coef%metrics%dtdz, &
+            coef%B, coef%ifh2, coef%metrics%jacinv, Xh%w3, msh%nelv)
     case (13)
        call ax_helm_stress_lx13(au, av, aw, u, v, w, Xh%dx, Xh%dy, Xh%dz, &
             Xh%dxt, Xh%dyt, Xh%dzt, coef%h1, coef%h2, &
-            coef%drdx, coef%drdy, coef%drdz, coef%dsdx, coef%dsdy, coef%dsdz, &
-            coef%dtdx, coef%dtdy, coef%dtdz, &
-            coef%B, coef%ifh2, coef%jacinv, Xh%w3, msh%nelv)
+            coef%metrics%drdx, coef%metrics%drdy, coef%metrics%drdz, &
+            coef%metrics%dsdx, coef%metrics%dsdy, coef%metrics%dsdz, &
+            coef%metrics%dtdx, coef%metrics%dtdy, coef%metrics%dtdz, &
+            coef%B, coef%ifh2, coef%metrics%jacinv, Xh%w3, msh%nelv)
     case (12)
        call ax_helm_stress_lx12(au, av, aw, u, v, w, Xh%dx, Xh%dy, Xh%dz, &
             Xh%dxt, Xh%dyt, Xh%dzt, coef%h1, coef%h2, &
-            coef%drdx, coef%drdy, coef%drdz, coef%dsdx, coef%dsdy, coef%dsdz, &
-            coef%dtdx, coef%dtdy, coef%dtdz, &
-            coef%B, coef%ifh2, coef%jacinv, Xh%w3, msh%nelv)
+            coef%metrics%drdx, coef%metrics%drdy, coef%metrics%drdz, &
+            coef%metrics%dsdx, coef%metrics%dsdy, coef%metrics%dsdz, &
+            coef%metrics%dtdx, coef%metrics%dtdy, coef%metrics%dtdz, &
+            coef%B, coef%ifh2, coef%metrics%jacinv, Xh%w3, msh%nelv)
     case (11)
        call ax_helm_stress_lx11(au, av, aw, u, v, w, Xh%dx, Xh%dy, Xh%dz, &
             Xh%dxt, Xh%dyt, Xh%dzt, coef%h1, coef%h2, &
-            coef%drdx, coef%drdy, coef%drdz, coef%dsdx, coef%dsdy, coef%dsdz, &
-            coef%dtdx, coef%dtdy, coef%dtdz, &
-            coef%B, coef%ifh2, coef%jacinv, Xh%w3, msh%nelv)
+            coef%metrics%drdx, coef%metrics%drdy, coef%metrics%drdz, &
+            coef%metrics%dsdx, coef%metrics%dsdy, coef%metrics%dsdz, &
+            coef%metrics%dtdx, coef%metrics%dtdy, coef%metrics%dtdz, &
+            coef%B, coef%ifh2, coef%metrics%jacinv, Xh%w3, msh%nelv)
     case (10)
        call ax_helm_stress_lx10(au, av, aw, u, v, w, Xh%dx, Xh%dy, Xh%dz, &
             Xh%dxt, Xh%dyt, Xh%dzt, coef%h1, coef%h2, &
-            coef%drdx, coef%drdy, coef%drdz, coef%dsdx, coef%dsdy, coef%dsdz, &
-            coef%dtdx, coef%dtdy, coef%dtdz, &
-            coef%B, coef%ifh2, coef%jacinv, Xh%w3, msh%nelv)
+            coef%metrics%drdx, coef%metrics%drdy, coef%metrics%drdz, &
+            coef%metrics%dsdx, coef%metrics%dsdy, coef%metrics%dsdz, &
+            coef%metrics%dtdx, coef%metrics%dtdy, coef%metrics%dtdz, &
+            coef%B, coef%ifh2, coef%metrics%jacinv, Xh%w3, msh%nelv)
     case (9)
        call ax_helm_stress_lx9(au, av, aw, u, v, w, Xh%dx, Xh%dy, Xh%dz, &
             Xh%dxt, Xh%dyt, Xh%dzt, coef%h1, coef%h2, &
-            coef%drdx, coef%drdy, coef%drdz, coef%dsdx, coef%dsdy, coef%dsdz, &
-            coef%dtdx, coef%dtdy, coef%dtdz, &
-            coef%B, coef%ifh2, coef%jacinv, Xh%w3, msh%nelv)
+            coef%metrics%drdx, coef%metrics%drdy, coef%metrics%drdz, &
+            coef%metrics%dsdx, coef%metrics%dsdy, coef%metrics%dsdz, &
+            coef%metrics%dtdx, coef%metrics%dtdy, coef%metrics%dtdz, &
+            coef%B, coef%ifh2, coef%metrics%jacinv, Xh%w3, msh%nelv)
     case (8)
        call ax_helm_stress_lx8(au, av, aw, u, v, w, Xh%dx, Xh%dy, Xh%dz, &
             Xh%dxt, Xh%dyt, Xh%dzt, coef%h1, coef%h2, &
-            coef%drdx, coef%drdy, coef%drdz, coef%dsdx, coef%dsdy, coef%dsdz, &
-            coef%dtdx, coef%dtdy, coef%dtdz, &
-            coef%B, coef%ifh2, coef%jacinv, Xh%w3, msh%nelv)
+            coef%metrics%drdx, coef%metrics%drdy, coef%metrics%drdz, &
+            coef%metrics%dsdx, coef%metrics%dsdy, coef%metrics%dsdz, &
+            coef%metrics%dtdx, coef%metrics%dtdy, coef%metrics%dtdz, &
+            coef%B, coef%ifh2, coef%metrics%jacinv, Xh%w3, msh%nelv)
     case (7)
        call ax_helm_stress_lx7(au, av, aw, u, v, w, Xh%dx, Xh%dy, Xh%dz, &
             Xh%dxt, Xh%dyt, Xh%dzt, coef%h1, coef%h2, &
-            coef%drdx, coef%drdy, coef%drdz, coef%dsdx, coef%dsdy, coef%dsdz, &
-            coef%dtdx, coef%dtdy, coef%dtdz, &
-            coef%B, coef%ifh2, coef%jacinv, Xh%w3, msh%nelv)
+            coef%metrics%drdx, coef%metrics%drdy, coef%metrics%drdz, &
+            coef%metrics%dsdx, coef%metrics%dsdy, coef%metrics%dsdz, &
+            coef%metrics%dtdx, coef%metrics%dtdy, coef%metrics%dtdz, &
+            coef%B, coef%ifh2, coef%metrics%jacinv, Xh%w3, msh%nelv)
     case (6)
        call ax_helm_stress_lx6(au, av, aw, u, v, w, Xh%dx, Xh%dy, Xh%dz, &
             Xh%dxt, Xh%dyt, Xh%dzt, coef%h1, coef%h2, &
-            coef%drdx, coef%drdy, coef%drdz, coef%dsdx, coef%dsdy, coef%dsdz, &
-            coef%dtdx, coef%dtdy, coef%dtdz, &
-            coef%B, coef%ifh2, coef%jacinv, Xh%w3, msh%nelv)
+            coef%metrics%drdx, coef%metrics%drdy, coef%metrics%drdz, &
+            coef%metrics%dsdx, coef%metrics%dsdy, coef%metrics%dsdz, &
+            coef%metrics%dtdx, coef%metrics%dtdy, coef%metrics%dtdz, &
+            coef%B, coef%ifh2, coef%metrics%jacinv, Xh%w3, msh%nelv)
     case (5)
        call ax_helm_stress_lx5(au, av, aw, u, v, w, Xh%dx, Xh%dy, Xh%dz, &
             Xh%dxt, Xh%dyt, Xh%dzt, coef%h1, coef%h2, &
-            coef%drdx, coef%drdy, coef%drdz, coef%dsdx, coef%dsdy, coef%dsdz, &
-            coef%dtdx, coef%dtdy, coef%dtdz, &
-            coef%B, coef%ifh2, coef%jacinv, Xh%w3, msh%nelv)
+            coef%metrics%drdx, coef%metrics%drdy, coef%metrics%drdz, &
+            coef%metrics%dsdx, coef%metrics%dsdy, coef%metrics%dsdz, &
+            coef%metrics%dtdx, coef%metrics%dtdy, coef%metrics%dtdz, &
+            coef%B, coef%ifh2, coef%metrics%jacinv, Xh%w3, msh%nelv)
     case (4)
        call ax_helm_stress_lx4(au, av, aw, u, v, w, Xh%dx, Xh%dy, Xh%dz, &
             Xh%dxt, Xh%dyt, Xh%dzt, coef%h1, coef%h2, &
-            coef%drdx, coef%drdy, coef%drdz, coef%dsdx, coef%dsdy, coef%dsdz, &
-            coef%dtdx, coef%dtdy, coef%dtdz, &
-            coef%B, coef%ifh2, coef%jacinv, Xh%w3, msh%nelv)
+            coef%metrics%drdx, coef%metrics%drdy, coef%metrics%drdz, &
+            coef%metrics%dsdx, coef%metrics%dsdy, coef%metrics%dsdz, &
+            coef%metrics%dtdx, coef%metrics%dtdy, coef%metrics%dtdz, &
+            coef%B, coef%ifh2, coef%metrics%jacinv, Xh%w3, msh%nelv)
     case (3)
        call ax_helm_stress_lx3(au, av, aw, u, v, w, Xh%dx, Xh%dy, Xh%dz, &
             Xh%dxt, Xh%dyt, Xh%dzt, coef%h1, coef%h2, &
-            coef%drdx, coef%drdy, coef%drdz, coef%dsdx, coef%dsdy, coef%dsdz, &
-            coef%dtdx, coef%dtdy, coef%dtdz, &
-            coef%B, coef%ifh2, coef%jacinv, Xh%w3, msh%nelv)
+            coef%metrics%drdx, coef%metrics%drdy, coef%metrics%drdz, &
+            coef%metrics%dsdx, coef%metrics%dsdy, coef%metrics%dsdz, &
+            coef%metrics%dtdx, coef%metrics%dtdy, coef%metrics%dtdz, &
+            coef%B, coef%ifh2, coef%metrics%jacinv, Xh%w3, msh%nelv)
     case (2)
        call ax_helm_stress_lx2(au, av, aw, u, v, w, Xh%dx, Xh%dy, Xh%dz, &
             Xh%dxt, Xh%dyt, Xh%dzt, coef%h1, coef%h2, &
-            coef%drdx, coef%drdy, coef%drdz, coef%dsdx, coef%dsdy, coef%dsdz, &
-            coef%dtdx, coef%dtdy, coef%dtdz, &
-            coef%B, coef%ifh2, coef%jacinv, Xh%w3, msh%nelv)
+            coef%metrics%drdx, coef%metrics%drdy, coef%metrics%drdz, &
+            coef%metrics%dsdx, coef%metrics%dsdy, coef%metrics%dsdz, &
+            coef%metrics%dtdx, coef%metrics%dtdy, coef%metrics%dtdz, &
+            coef%B, coef%ifh2, coef%metrics%jacinv, Xh%w3, msh%nelv)
     case default
        call ax_helm_stress_lx(au, av, aw, u, v, w, Xh%dx, Xh%dy, Xh%dz, &
             Xh%dxt, Xh%dyt, Xh%dzt, coef%h1, coef%h2, &
-            coef%drdx, coef%drdy, coef%drdz, coef%dsdx, coef%dsdy, coef%dsdz, &
-            coef%dtdx, coef%dtdy, coef%dtdz, &
-            coef%B, coef%ifh2, coef%jacinv, Xh%w3, msh%nelv, Xh%lx)
+            coef%metrics%drdx, coef%metrics%drdy, coef%metrics%drdz, &
+            coef%metrics%dsdx, coef%metrics%dsdy, coef%metrics%dsdz, &
+            coef%metrics%dtdx, coef%metrics%dtdy, coef%metrics%dtdz, &
+            coef%B, coef%ifh2, coef%metrics%jacinv, Xh%w3, msh%nelv, Xh%lx)
     end select
     !$omp end parallel
 

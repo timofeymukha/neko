@@ -67,9 +67,12 @@ contains
     real(kind=rp), dimension(coef%Xh%lxyz, e_len), intent(in) :: u
 
     associate(Xh => coef%Xh, msh => coef%msh, &
-         drdx => coef%drdx, drdy => coef%drdy, drdz => coef%drdz, &
-         dsdx => coef%dsdx, dsdy => coef%dsdy, dsdz => coef%dsdz, &
-         dtdx => coef%dtdx, dtdy => coef%dtdy, dtdz => coef%dtdz)
+         drdx => coef%metrics%drdx, drdy => coef%metrics%drdy, &
+         drdz => coef%metrics%drdz, &
+         dsdx => coef%metrics%dsdx, dsdy => coef%metrics%dsdy, &
+         dsdz => coef%metrics%dsdz, &
+         dtdx => coef%metrics%dtdx, dtdy => coef%metrics%dtdy, &
+         dtdz => coef%metrics%dtdz)
 
       !$omp parallel
       select case (Xh%lx)
@@ -1750,9 +1753,12 @@ contains
     real(kind=rp), dimension(coef%Xh%lxyz, e_len), intent(in) :: u
 
     associate(Xh => coef%Xh, msh => coef%msh, &
-         drdx => coef%drdx, drdy => coef%drdy, drdz => coef%drdz, &
-         dsdx => coef%dsdx, dsdy => coef%dsdy, dsdz => coef%dsdz, &
-         dtdx => coef%dtdx, dtdy => coef%dtdy, dtdz => coef%dtdz)
+         drdx => coef%metrics%drdx, drdy => coef%metrics%drdy, &
+         drdz => coef%metrics%drdz, &
+         dsdx => coef%metrics%dsdx, dsdy => coef%metrics%dsdy, &
+         dsdz => coef%metrics%dsdz, &
+         dtdx => coef%metrics%dtdx, dtdy => coef%metrics%dtdy, &
+         dtdz => coef%metrics%dtdz)
 
       select case (Xh%lx)
       case (18)

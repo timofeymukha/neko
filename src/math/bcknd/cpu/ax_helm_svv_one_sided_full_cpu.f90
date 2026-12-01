@@ -79,9 +79,11 @@ contains
 
     call ax_helm_svv_one_sided_full_lx(au, av, aw, u, v, w, &
          Xh%dx, Xh%dy, Xh%dz, Xh%dxt, Xh%dyt, Xh%dzt, &
-         coef%h1, coef%drdx, coef%drdy, coef%drdz, coef%dsdx, coef%dsdy, &
-         coef%dsdz, coef%dtdx, coef%dtdy, coef%dtdz, &
-         coef%jacinv, Xh%w3, this%svv%h1, this%svv%filter%fh, &
+         coef%h1, coef%metrics%drdx, coef%metrics%drdy, coef%metrics%drdz, &
+         coef%metrics%dsdx, coef%metrics%dsdy, &
+         coef%metrics%dsdz, coef%metrics%dtdx, coef%metrics%dtdy, &
+         coef%metrics%dtdz, &
+         coef%metrics%jacinv, Xh%w3, this%svv%h1, this%svv%filter%fh, &
          this%svv%filter%fht, this%svv%direction, this%svv%ident, &
          msh%nelv, Xh%lx)
 

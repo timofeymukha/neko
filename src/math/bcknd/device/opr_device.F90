@@ -582,19 +582,19 @@ contains
     associate(Xh => coef%Xh, msh => coef%msh, dof => coef%dof)
 #ifdef HAVE_HIP
       call hip_dudxyz(du_d, u_d, dr_d, ds_d, dt_d, &
-           Xh%dx_d, Xh%dy_d, Xh%dz_d, coef%jacinv_d, &
+           Xh%dx_d, Xh%dy_d, Xh%dz_d, coef%metrics%jacinv_d, &
            msh%nelv, Xh%lx)
 #elif HAVE_CUDA
       call cuda_dudxyz(du_d, u_d, dr_d, ds_d, dt_d, &
-           Xh%dx_d, Xh%dy_d, Xh%dz_d, coef%jacinv_d, &
+           Xh%dx_d, Xh%dy_d, Xh%dz_d, coef%metrics%jacinv_d, &
            msh%nelv, Xh%lx)
 #elif HAVE_OPENCL
       call opencl_dudxyz(du_d, u_d, dr_d, ds_d, dt_d, &
-           Xh%dx_d, Xh%dy_d, Xh%dz_d, coef%jacinv_d, &
+           Xh%dx_d, Xh%dy_d, Xh%dz_d, coef%metrics%jacinv_d, &
            msh%nelv, Xh%lx)
 #elif HAVE_METAL
       call metal_dudxyz(du_d, u_d, dr_d, ds_d, dt_d, &
-           Xh%dx_d, Xh%dy_d, Xh%dz_d, coef%jacinv_d, &
+           Xh%dx_d, Xh%dy_d, Xh%dz_d, coef%metrics%jacinv_d, &
            msh%nelv, Xh%lx)
 #else
       call neko_error('No device backend configured')
@@ -612,30 +612,30 @@ contains
 #ifdef HAVE_HIP
       call hip_opgrad(ux_d, uy_d, uz_d, u_d, &
            Xh%dx_d, Xh%dy_d, Xh%dz_d, &
-           coef%drdx_d, coef%dsdx_d, coef%dtdx_d, &
-           coef%drdy_d, coef%dsdy_d, coef%dtdy_d, &
-           coef%drdz_d, coef%dsdz_d, coef%dtdz_d, &
+           coef%metrics%drdx_d, coef%metrics%dsdx_d, coef%metrics%dtdx_d, &
+           coef%metrics%drdy_d, coef%metrics%dsdy_d, coef%metrics%dtdy_d, &
+           coef%metrics%drdz_d, coef%metrics%dsdz_d, coef%metrics%dtdz_d, &
            Xh%w3_d, msh%nelv, Xh%lx)
 #elif HAVE_CUDA
       call cuda_opgrad(ux_d, uy_d, uz_d, u_d, &
            Xh%dx_d, Xh%dy_d, Xh%dz_d, &
-           coef%drdx_d, coef%dsdx_d, coef%dtdx_d, &
-           coef%drdy_d, coef%dsdy_d, coef%dtdy_d, &
-           coef%drdz_d, coef%dsdz_d, coef%dtdz_d, &
+           coef%metrics%drdx_d, coef%metrics%dsdx_d, coef%metrics%dtdx_d, &
+           coef%metrics%drdy_d, coef%metrics%dsdy_d, coef%metrics%dtdy_d, &
+           coef%metrics%drdz_d, coef%metrics%dsdz_d, coef%metrics%dtdz_d, &
            Xh%w3_d, msh%nelv, Xh%lx)
 #elif HAVE_OPENCL
       call opencl_opgrad(ux_d, uy_d, uz_d, u_d, &
            Xh%dx_d, Xh%dy_d, Xh%dz_d, &
-           coef%drdx_d, coef%dsdx_d, coef%dtdx_d, &
-           coef%drdy_d, coef%dsdy_d, coef%dtdy_d, &
-           coef%drdz_d, coef%dsdz_d, coef%dtdz_d, &
+           coef%metrics%drdx_d, coef%metrics%dsdx_d, coef%metrics%dtdx_d, &
+           coef%metrics%drdy_d, coef%metrics%dsdy_d, coef%metrics%dtdy_d, &
+           coef%metrics%drdz_d, coef%metrics%dsdz_d, coef%metrics%dtdz_d, &
            Xh%w3_d, msh%nelv, Xh%lx)
 #elif HAVE_METAL
       call metal_opgrad(ux_d, uy_d, uz_d, u_d, &
            Xh%dx_d, Xh%dy_d, Xh%dz_d, &
-           coef%drdx_d, coef%dsdx_d, coef%dtdx_d, &
-           coef%drdy_d, coef%dsdy_d, coef%dtdy_d, &
-           coef%drdz_d, coef%dsdz_d, coef%dtdz_d, &
+           coef%metrics%drdx_d, coef%metrics%dsdx_d, coef%metrics%dtdx_d, &
+           coef%metrics%drdy_d, coef%metrics%dsdy_d, coef%metrics%dtdy_d, &
+           coef%metrics%drdz_d, coef%metrics%dsdz_d, coef%metrics%dtdz_d, &
            Xh%w3_d, msh%nelv, Xh%lx)
 #else
       call neko_error('No device backend configured')
@@ -667,31 +667,31 @@ contains
 #ifdef HAVE_HIP
     call hip_lambda2(lambda2_d, u_d, v_d, w_d, &
          coef%Xh%dx_d, coef%Xh%dy_d, coef%Xh%dz_d, &
-         coef%drdx_d, coef%dsdx_d, coef%dtdx_d, &
-         coef%drdy_d, coef%dsdy_d, coef%dtdy_d, &
-         coef%drdz_d, coef%dsdz_d, coef%dtdz_d, &
-         coef%jacinv_d, coef%msh%nelv, coef%Xh%lx)
+         coef%metrics%drdx_d, coef%metrics%dsdx_d, coef%metrics%dtdx_d, &
+         coef%metrics%drdy_d, coef%metrics%dsdy_d, coef%metrics%dtdy_d, &
+         coef%metrics%drdz_d, coef%metrics%dsdz_d, coef%metrics%dtdz_d, &
+         coef%metrics%jacinv_d, coef%msh%nelv, coef%Xh%lx)
 #elif HAVE_CUDA
     call cuda_lambda2(lambda2_d, u_d, v_d, w_d, &
          coef%Xh%dx_d, coef%Xh%dy_d, coef%Xh%dz_d, &
-         coef%drdx_d, coef%dsdx_d, coef%dtdx_d, &
-         coef%drdy_d, coef%dsdy_d, coef%dtdy_d, &
-         coef%drdz_d, coef%dsdz_d, coef%dtdz_d, &
-         coef%jacinv_d, coef%msh%nelv, coef%Xh%lx)
+         coef%metrics%drdx_d, coef%metrics%dsdx_d, coef%metrics%dtdx_d, &
+         coef%metrics%drdy_d, coef%metrics%dsdy_d, coef%metrics%dtdy_d, &
+         coef%metrics%drdz_d, coef%metrics%dsdz_d, coef%metrics%dtdz_d, &
+         coef%metrics%jacinv_d, coef%msh%nelv, coef%Xh%lx)
 #elif HAVE_OPENCL
     call opencl_lambda2(lambda2_d, u_d, v_d, w_d, &
          coef%Xh%dx_d, coef%Xh%dy_d, coef%Xh%dz_d, &
-         coef%drdx_d, coef%dsdx_d, coef%dtdx_d, &
-         coef%drdy_d, coef%dsdy_d, coef%dtdy_d, &
-         coef%drdz_d, coef%dsdz_d, coef%dtdz_d, &
-         coef%jacinv_d, coef%msh%nelv, coef%Xh%lx)
+         coef%metrics%drdx_d, coef%metrics%dsdx_d, coef%metrics%dtdx_d, &
+         coef%metrics%drdy_d, coef%metrics%dsdy_d, coef%metrics%dtdy_d, &
+         coef%metrics%drdz_d, coef%metrics%dsdz_d, coef%metrics%dtdz_d, &
+         coef%metrics%jacinv_d, coef%msh%nelv, coef%Xh%lx)
 #elif HAVE_METAL
     call metal_lambda2(lambda2_d, u_d, v_d, w_d, &
          coef%Xh%dx_d, coef%Xh%dy_d, coef%Xh%dz_d, &
-         coef%drdx_d, coef%dsdx_d, coef%dtdx_d, &
-         coef%drdy_d, coef%dsdy_d, coef%dtdy_d, &
-         coef%drdz_d, coef%dsdz_d, coef%dtdz_d, &
-         coef%jacinv_d, coef%msh%nelv, coef%Xh%lx)
+         coef%metrics%drdx_d, coef%metrics%dsdx_d, coef%metrics%dtdx_d, &
+         coef%metrics%drdy_d, coef%metrics%dsdy_d, coef%metrics%dtdy_d, &
+         coef%metrics%drdz_d, coef%metrics%dsdz_d, coef%metrics%dtdz_d, &
+         coef%metrics%jacinv_d, coef%msh%nelv, coef%Xh%lx)
 #else
     call neko_error('No device backend configured')
 #endif
@@ -737,31 +737,31 @@ contains
 #ifdef HAVE_HIP
       call hip_conv1(du_d, u_d, vx_d, vy_d, vz_d, &
            Xh%dx_d, Xh%dy_d, Xh%dz_d, &
-           coef%drdx_d, coef%dsdx_d, coef%dtdx_d, &
-           coef%drdy_d, coef%dsdy_d, coef%dtdy_d, &
-           coef%drdz_d, coef%dsdz_d, coef%dtdz_d, &
-           coef%jacinv_d, msh%nelv, msh%gdim, Xh%lx)
+           coef%metrics%drdx_d, coef%metrics%dsdx_d, coef%metrics%dtdx_d, &
+           coef%metrics%drdy_d, coef%metrics%dsdy_d, coef%metrics%dtdy_d, &
+           coef%metrics%drdz_d, coef%metrics%dsdz_d, coef%metrics%dtdz_d, &
+           coef%metrics%jacinv_d, msh%nelv, msh%gdim, Xh%lx)
 #elif HAVE_CUDA
       call cuda_conv1(du_d, u_d, vx_d, vy_d, vz_d, &
            Xh%dx_d, Xh%dy_d, Xh%dz_d, &
-           coef%drdx_d, coef%dsdx_d, coef%dtdx_d, &
-           coef%drdy_d, coef%dsdy_d, coef%dtdy_d, &
-           coef%drdz_d, coef%dsdz_d, coef%dtdz_d, &
-           coef%jacinv_d, msh%nelv, msh%gdim, Xh%lx)
+           coef%metrics%drdx_d, coef%metrics%dsdx_d, coef%metrics%dtdx_d, &
+           coef%metrics%drdy_d, coef%metrics%dsdy_d, coef%metrics%dtdy_d, &
+           coef%metrics%drdz_d, coef%metrics%dsdz_d, coef%metrics%dtdz_d, &
+           coef%metrics%jacinv_d, msh%nelv, msh%gdim, Xh%lx)
 #elif HAVE_OPENCL
       call opencl_conv1(du_d, u_d, vx_d, vy_d, vz_d, &
            Xh%dx_d, Xh%dy_d, Xh%dz_d, &
-           coef%drdx_d, coef%dsdx_d, coef%dtdx_d, &
-           coef%drdy_d, coef%dsdy_d, coef%dtdy_d, &
-           coef%drdz_d, coef%dsdz_d, coef%dtdz_d, &
-           coef%jacinv_d, msh%nelv, msh%gdim, Xh%lx)
+           coef%metrics%drdx_d, coef%metrics%dsdx_d, coef%metrics%dtdx_d, &
+           coef%metrics%drdy_d, coef%metrics%dsdy_d, coef%metrics%dtdy_d, &
+           coef%metrics%drdz_d, coef%metrics%dsdz_d, coef%metrics%dtdz_d, &
+           coef%metrics%jacinv_d, msh%nelv, msh%gdim, Xh%lx)
 #elif HAVE_METAL
       call metal_conv1(du_d, u_d, vx_d, vy_d, vz_d, &
            Xh%dx_d, Xh%dy_d, Xh%dz_d, &
-           coef%drdx_d, coef%dsdx_d, coef%dtdx_d, &
-           coef%drdy_d, coef%dsdy_d, coef%dtdy_d, &
-           coef%drdz_d, coef%dsdz_d, coef%dtdz_d, &
-           coef%jacinv_d, msh%nelv, msh%gdim, Xh%lx)
+           coef%metrics%drdx_d, coef%metrics%dsdx_d, coef%metrics%dtdx_d, &
+           coef%metrics%drdy_d, coef%metrics%dsdy_d, coef%metrics%dtdy_d, &
+           coef%metrics%drdz_d, coef%metrics%dsdz_d, coef%metrics%dtdz_d, &
+           coef%metrics%jacinv_d, msh%nelv, msh%gdim, Xh%lx)
 #else
       call neko_error('No device backend configured')
 #endif
@@ -840,46 +840,46 @@ contains
 #if defined(HAVE_HIP) || defined(HAVE_CUDA) || defined(HAVE_OPENCL) || defined(HAVE_METAL)
 #ifdef HAVE_HIP
     call hip_dudxyz(work1%x_d, u3%x_d, &
-         c_Xh%drdy_d, c_Xh%dsdy_d, c_Xh%dtdy_d,&
+         c_Xh%metrics%drdy_d, c_Xh%metrics%dsdy_d, c_Xh%metrics%dtdy_d,&
          c_Xh%Xh%dx_d, c_Xh%Xh%dy_d, c_Xh%Xh%dz_d, &
-         c_Xh%jacinv_d, nelv, c_Xh%Xh%lx)
+         c_Xh%metrics%jacinv_d, nelv, c_Xh%Xh%lx)
 #elif HAVE_CUDA
     call cuda_dudxyz(work1%x_d, u3%x_d, &
-         c_Xh%drdy_d, c_Xh%dsdy_d, c_Xh%dtdy_d,&
+         c_Xh%metrics%drdy_d, c_Xh%metrics%dsdy_d, c_Xh%metrics%dtdy_d,&
          c_Xh%Xh%dx_d, c_Xh%Xh%dy_d, c_Xh%Xh%dz_d, &
-         c_Xh%jacinv_d, nelv, c_Xh%Xh%lx)
+         c_Xh%metrics%jacinv_d, nelv, c_Xh%Xh%lx)
 #elif HAVE_OPENCL
     call opencl_dudxyz(work1%x_d, u3%x_d, &
-         c_Xh%drdy_d, c_Xh%dsdy_d, c_Xh%dtdy_d,&
+         c_Xh%metrics%drdy_d, c_Xh%metrics%dsdy_d, c_Xh%metrics%dtdy_d,&
          c_Xh%Xh%dx_d, c_Xh%Xh%dy_d, c_Xh%Xh%dz_d, &
-         c_Xh%jacinv_d, nelv, c_Xh%Xh%lx)
+         c_Xh%metrics%jacinv_d, nelv, c_Xh%Xh%lx)
 #elif HAVE_METAL
     call metal_dudxyz(work1%x_d, u3%x_d, &
-         c_Xh%drdy_d, c_Xh%dsdy_d, c_Xh%dtdy_d,&
+         c_Xh%metrics%drdy_d, c_Xh%metrics%dsdy_d, c_Xh%metrics%dtdy_d,&
          c_Xh%Xh%dx_d, c_Xh%Xh%dy_d, c_Xh%Xh%dz_d, &
-         c_Xh%jacinv_d, nelv, c_Xh%Xh%lx)
+         c_Xh%metrics%jacinv_d, nelv, c_Xh%Xh%lx)
 #endif
     if (gdim .eq. 3) then
 #ifdef HAVE_HIP
        call hip_dudxyz(work2%x_d, u2%x_d, &
-            c_Xh%drdz_d, c_Xh%dsdz_d, c_Xh%dtdz_d,&
+            c_Xh%metrics%drdz_d, c_Xh%metrics%dsdz_d, c_Xh%metrics%dtdz_d,&
             c_Xh%Xh%dx_d, c_Xh%Xh%dy_d, c_Xh%Xh%dz_d, &
-            c_Xh%jacinv_d, nelv, c_Xh%Xh%lx)
+            c_Xh%metrics%jacinv_d, nelv, c_Xh%Xh%lx)
 #elif HAVE_CUDA
        call cuda_dudxyz(work2%x_d, u2%x_d, &
-            c_Xh%drdz_d, c_Xh%dsdz_d, c_Xh%dtdz_d,&
+            c_Xh%metrics%drdz_d, c_Xh%metrics%dsdz_d, c_Xh%metrics%dtdz_d,&
             c_Xh%Xh%dx_d, c_Xh%Xh%dy_d, c_Xh%Xh%dz_d, &
-            c_Xh%jacinv_d, nelv, c_Xh%Xh%lx)
+            c_Xh%metrics%jacinv_d, nelv, c_Xh%Xh%lx)
 #elif HAVE_OPENCL
        call opencl_dudxyz(work2%x_d, u2%x_d, &
-            c_Xh%drdz_d, c_Xh%dsdz_d, c_Xh%dtdz_d,&
+            c_Xh%metrics%drdz_d, c_Xh%metrics%dsdz_d, c_Xh%metrics%dtdz_d,&
             c_Xh%Xh%dx_d, c_Xh%Xh%dy_d, c_Xh%Xh%dz_d, &
-            c_Xh%jacinv_d, nelv, c_Xh%Xh%lx)
+            c_Xh%metrics%jacinv_d, nelv, c_Xh%Xh%lx)
 #elif HAVE_METAL
        call metal_dudxyz(work2%x_d, u2%x_d, &
-            c_Xh%drdz_d, c_Xh%dsdz_d, c_Xh%dtdz_d,&
+            c_Xh%metrics%drdz_d, c_Xh%metrics%dsdz_d, c_Xh%metrics%dtdz_d,&
             c_Xh%Xh%dx_d, c_Xh%Xh%dy_d, c_Xh%Xh%dz_d, &
-            c_Xh%jacinv_d, nelv, c_Xh%Xh%lx)
+            c_Xh%metrics%jacinv_d, nelv, c_Xh%Xh%lx)
 #endif
        call device_sub3(w1%x_d, work1%x_d, work2%x_d, n)
     else
@@ -889,104 +889,104 @@ contains
     if (gdim .eq. 3) then
 #ifdef HAVE_HIP
        call hip_dudxyz(work1%x_d, u1%x_d, &
-            c_Xh%drdz_d, c_Xh%dsdz_d, c_Xh%dtdz_d,&
+            c_Xh%metrics%drdz_d, c_Xh%metrics%dsdz_d, c_Xh%metrics%dtdz_d,&
             c_Xh%Xh%dx_d, c_Xh%Xh%dy_d, c_Xh%Xh%dz_d, &
-            c_Xh%jacinv_d, nelv, c_Xh%Xh%lx)
+            c_Xh%metrics%jacinv_d, nelv, c_Xh%Xh%lx)
        call hip_dudxyz(work2%x_d, u3%x_d, &
-            c_Xh%drdx_d, c_Xh%dsdx_d, c_Xh%dtdx_d,&
+            c_Xh%metrics%drdx_d, c_Xh%metrics%dsdx_d, c_Xh%metrics%dtdx_d,&
             c_Xh%Xh%dx_d, c_Xh%Xh%dy_d, c_Xh%Xh%dz_d, &
-            c_Xh%jacinv_d, nelv, c_Xh%Xh%lx)
+            c_Xh%metrics%jacinv_d, nelv, c_Xh%Xh%lx)
 #elif HAVE_CUDA
        call cuda_dudxyz(work1%x_d, u1%x_d, &
-            c_Xh%drdz_d, c_Xh%dsdz_d, c_Xh%dtdz_d,&
+            c_Xh%metrics%drdz_d, c_Xh%metrics%dsdz_d, c_Xh%metrics%dtdz_d,&
             c_Xh%Xh%dx_d, c_Xh%Xh%dy_d, c_Xh%Xh%dz_d, &
-            c_Xh%jacinv_d, nelv, c_Xh%Xh%lx)
+            c_Xh%metrics%jacinv_d, nelv, c_Xh%Xh%lx)
        call cuda_dudxyz(work2%x_d, u3%x_d, &
-            c_Xh%drdx_d, c_Xh%dsdx_d, c_Xh%dtdx_d,&
+            c_Xh%metrics%drdx_d, c_Xh%metrics%dsdx_d, c_Xh%metrics%dtdx_d,&
             c_Xh%Xh%dx_d, c_Xh%Xh%dy_d, c_Xh%Xh%dz_d, &
-            c_Xh%jacinv_d, nelv, c_Xh%Xh%lx)
+            c_Xh%metrics%jacinv_d, nelv, c_Xh%Xh%lx)
 #elif HAVE_OPENCL
        call opencl_dudxyz(work1%x_d, u1%x_d, &
-            c_Xh%drdz_d, c_Xh%dsdz_d, c_Xh%dtdz_d,&
+            c_Xh%metrics%drdz_d, c_Xh%metrics%dsdz_d, c_Xh%metrics%dtdz_d,&
             c_Xh%Xh%dx_d, c_Xh%Xh%dy_d, c_Xh%Xh%dz_d, &
-            c_Xh%jacinv_d, nelv, c_Xh%Xh%lx)
+            c_Xh%metrics%jacinv_d, nelv, c_Xh%Xh%lx)
        call opencl_dudxyz(work2%x_d, u3%x_d, &
-            c_Xh%drdx_d, c_Xh%dsdx_d, c_Xh%dtdx_d,&
+            c_Xh%metrics%drdx_d, c_Xh%metrics%dsdx_d, c_Xh%metrics%dtdx_d,&
             c_Xh%Xh%dx_d, c_Xh%Xh%dy_d, c_Xh%Xh%dz_d, &
-            c_Xh%jacinv_d, nelv, c_Xh%Xh%lx)
+            c_Xh%metrics%jacinv_d, nelv, c_Xh%Xh%lx)
 #elif HAVE_METAL
        call metal_dudxyz(work1%x_d, u1%x_d, &
-            c_Xh%drdz_d, c_Xh%dsdz_d, c_Xh%dtdz_d,&
+            c_Xh%metrics%drdz_d, c_Xh%metrics%dsdz_d, c_Xh%metrics%dtdz_d,&
             c_Xh%Xh%dx_d, c_Xh%Xh%dy_d, c_Xh%Xh%dz_d, &
-            c_Xh%jacinv_d, nelv, c_Xh%Xh%lx)
+            c_Xh%metrics%jacinv_d, nelv, c_Xh%Xh%lx)
        call metal_dudxyz(work2%x_d, u3%x_d, &
-            c_Xh%drdx_d, c_Xh%dsdx_d, c_Xh%dtdx_d,&
+            c_Xh%metrics%drdx_d, c_Xh%metrics%dsdx_d, c_Xh%metrics%dtdx_d,&
             c_Xh%Xh%dx_d, c_Xh%Xh%dy_d, c_Xh%Xh%dz_d, &
-            c_Xh%jacinv_d, nelv, c_Xh%Xh%lx)
+            c_Xh%metrics%jacinv_d, nelv, c_Xh%Xh%lx)
 #endif
        call device_sub3(w2%x_d, work1%x_d, work2%x_d, n)
     else
        call device_rzero (work1%x_d, n)
 #ifdef HAVE_HIP
        call hip_dudxyz(work2%x_d, u3%x_d, &
-            c_Xh%drdx_d, c_Xh%dsdx_d, c_Xh%dtdx_d,&
+            c_Xh%metrics%drdx_d, c_Xh%metrics%dsdx_d, c_Xh%metrics%dtdx_d,&
             c_Xh%Xh%dx_d, c_Xh%Xh%dy_d, c_Xh%Xh%dz_d, &
-            c_Xh%jacinv_d, nelv, c_Xh%Xh%lx)
+            c_Xh%metrics%jacinv_d, nelv, c_Xh%Xh%lx)
 #elif HAVE_CUDA
        call cuda_dudxyz(work2%x_d, u3%x_d, &
-            c_Xh%drdx_d, c_Xh%dsdx_d, c_Xh%dtdx_d,&
+            c_Xh%metrics%drdx_d, c_Xh%metrics%dsdx_d, c_Xh%metrics%dtdx_d,&
             c_Xh%Xh%dx_d, c_Xh%Xh%dy_d, c_Xh%Xh%dz_d, &
-            c_Xh%jacinv_d, nelv, c_Xh%Xh%lx)
+            c_Xh%metrics%jacinv_d, nelv, c_Xh%Xh%lx)
 #elif HAVE_OPENCL
        call opencl_dudxyz(work2%x_d, u3%x_d, &
-            c_Xh%drdx_d, c_Xh%dsdx_d, c_Xh%dtdx_d,&
+            c_Xh%metrics%drdx_d, c_Xh%metrics%dsdx_d, c_Xh%metrics%dtdx_d,&
             c_Xh%Xh%dx_d, c_Xh%Xh%dy_d, c_Xh%Xh%dz_d, &
-            c_Xh%jacinv_d, nelv, c_Xh%Xh%lx)
+            c_Xh%metrics%jacinv_d, nelv, c_Xh%Xh%lx)
 #elif HAVE_METAL
        call metal_dudxyz(work2%x_d, u3%x_d, &
-            c_Xh%drdx_d, c_Xh%dsdx_d, c_Xh%dtdx_d,&
+            c_Xh%metrics%drdx_d, c_Xh%metrics%dsdx_d, c_Xh%metrics%dtdx_d,&
             c_Xh%Xh%dx_d, c_Xh%Xh%dy_d, c_Xh%Xh%dz_d, &
-            c_Xh%jacinv_d, nelv, c_Xh%Xh%lx)
+            c_Xh%metrics%jacinv_d, nelv, c_Xh%Xh%lx)
 #endif
        call device_sub3(w2%x_d, work1%x_d, work2%x_d, n)
     endif
     !     this%work1=dv/dx ; this%work2=du/dy
 #ifdef HAVE_HIP
     call hip_dudxyz(work1%x_d, u2%x_d, &
-         c_Xh%drdx_d, c_Xh%dsdx_d, c_Xh%dtdx_d,&
+         c_Xh%metrics%drdx_d, c_Xh%metrics%dsdx_d, c_Xh%metrics%dtdx_d,&
          c_Xh%Xh%dx_d, c_Xh%Xh%dy_d, c_Xh%Xh%dz_d, &
-         c_Xh%jacinv_d, nelv, c_Xh%Xh%lx)
+         c_Xh%metrics%jacinv_d, nelv, c_Xh%Xh%lx)
     call hip_dudxyz(work2%x_d, u1%x_d, &
-         c_Xh%drdy_d, c_Xh%dsdy_d, c_Xh%dtdy_d,&
+         c_Xh%metrics%drdy_d, c_Xh%metrics%dsdy_d, c_Xh%metrics%dtdy_d,&
          c_Xh%Xh%dx_d, c_Xh%Xh%dy_d, c_Xh%Xh%dz_d, &
-         c_Xh%jacinv_d, nelv, c_Xh%Xh%lx)
+         c_Xh%metrics%jacinv_d, nelv, c_Xh%Xh%lx)
 #elif HAVE_CUDA
     call cuda_dudxyz(work1%x_d, u2%x_d, &
-         c_Xh%drdx_d, c_Xh%dsdx_d, c_Xh%dtdx_d,&
+         c_Xh%metrics%drdx_d, c_Xh%metrics%dsdx_d, c_Xh%metrics%dtdx_d,&
          c_Xh%Xh%dx_d, c_Xh%Xh%dy_d, c_Xh%Xh%dz_d, &
-         c_Xh%jacinv_d, nelv, c_Xh%Xh%lx)
+         c_Xh%metrics%jacinv_d, nelv, c_Xh%Xh%lx)
     call cuda_dudxyz(work2%x_d, u1%x_d, &
-         c_Xh%drdy_d, c_Xh%dsdy_d, c_Xh%dtdy_d,&
+         c_Xh%metrics%drdy_d, c_Xh%metrics%dsdy_d, c_Xh%metrics%dtdy_d,&
          c_Xh%Xh%dx_d, c_Xh%Xh%dy_d, c_Xh%Xh%dz_d, &
-         c_Xh%jacinv_d, nelv, c_Xh%Xh%lx)
+         c_Xh%metrics%jacinv_d, nelv, c_Xh%Xh%lx)
 #elif HAVE_OPENCL
     call opencl_dudxyz(work1%x_d, u2%x_d, &
-         c_Xh%drdx_d, c_Xh%dsdx_d, c_Xh%dtdx_d,&
+         c_Xh%metrics%drdx_d, c_Xh%metrics%dsdx_d, c_Xh%metrics%dtdx_d,&
          c_Xh%Xh%dx_d, c_Xh%Xh%dy_d, c_Xh%Xh%dz_d, &
-         c_Xh%jacinv_d, nelv, c_Xh%Xh%lx)
+         c_Xh%metrics%jacinv_d, nelv, c_Xh%Xh%lx)
     call opencl_dudxyz(work2%x_d, u1%x_d, &
-         c_Xh%drdy_d, c_Xh%dsdy_d, c_Xh%dtdy_d,&
+         c_Xh%metrics%drdy_d, c_Xh%metrics%dsdy_d, c_Xh%metrics%dtdy_d,&
          c_Xh%Xh%dx_d, c_Xh%Xh%dy_d, c_Xh%Xh%dz_d, &
-         c_Xh%jacinv_d, nelv, c_Xh%Xh%lx)
+         c_Xh%metrics%jacinv_d, nelv, c_Xh%Xh%lx)
 #elif HAVE_METAL
     call metal_dudxyz(work1%x_d, u2%x_d, &
-         c_Xh%drdx_d, c_Xh%dsdx_d, c_Xh%dtdx_d,&
+         c_Xh%metrics%drdx_d, c_Xh%metrics%dsdx_d, c_Xh%metrics%dtdx_d,&
          c_Xh%Xh%dx_d, c_Xh%Xh%dy_d, c_Xh%Xh%dz_d, &
-         c_Xh%jacinv_d, nelv, c_Xh%Xh%lx)
+         c_Xh%metrics%jacinv_d, nelv, c_Xh%Xh%lx)
     call metal_dudxyz(work2%x_d, u1%x_d, &
-         c_Xh%drdy_d, c_Xh%dsdy_d, c_Xh%dtdy_d,&
+         c_Xh%metrics%drdy_d, c_Xh%metrics%dsdy_d, c_Xh%metrics%dtdy_d,&
          c_Xh%Xh%dx_d, c_Xh%Xh%dy_d, c_Xh%Xh%dz_d, &
-         c_Xh%jacinv_d, nelv, c_Xh%Xh%lx)
+         c_Xh%metrics%jacinv_d, nelv, c_Xh%Xh%lx)
 #endif
     call device_sub3(w3%x_d, work1%x_d, work2%x_d, n)
     !!    BC dependent, Needs to change if cyclic
@@ -1021,33 +1021,33 @@ contains
 
 #ifdef HAVE_HIP
     cfl = hip_cfl(dt, u_d, v_d, w_d, &
-         coef%drdx_d, coef%dsdx_d, coef%dtdx_d, &
-         coef%drdy_d, coef%dsdy_d, coef%dtdy_d, &
-         coef%drdz_d, coef%dsdz_d, coef%dtdz_d, &
+         coef%metrics%drdx_d, coef%metrics%dsdx_d, coef%metrics%dtdx_d, &
+         coef%metrics%drdy_d, coef%metrics%dsdy_d, coef%metrics%dtdy_d, &
+         coef%metrics%drdz_d, coef%metrics%dsdz_d, coef%metrics%dtdz_d, &
          Xh%dr_inv_d, Xh%ds_inv_d, Xh%dt_inv_d, &
-         coef%jacinv_d, nelv, Xh%lx)
+         coef%metrics%jacinv_d, nelv, Xh%lx)
 #elif HAVE_CUDA
     cfl = cuda_cfl(dt, u_d, v_d, w_d, &
-         coef%drdx_d, coef%dsdx_d, coef%dtdx_d, &
-         coef%drdy_d, coef%dsdy_d, coef%dtdy_d, &
-         coef%drdz_d, coef%dsdz_d, coef%dtdz_d, &
+         coef%metrics%drdx_d, coef%metrics%dsdx_d, coef%metrics%dtdx_d, &
+         coef%metrics%drdy_d, coef%metrics%dsdy_d, coef%metrics%dtdy_d, &
+         coef%metrics%drdz_d, coef%metrics%dsdz_d, coef%metrics%dtdz_d, &
          Xh%dr_inv_d, Xh%ds_inv_d, Xh%dt_inv_d, &
-         coef%jacinv_d, nelv, Xh%lx)
+         coef%metrics%jacinv_d, nelv, Xh%lx)
 #elif HAVE_OPENCL
     cfl_xp = opencl_cfl(real(dt, kind=xp), u_d, v_d, w_d, &
-         coef%drdx_d, coef%dsdx_d, coef%dtdx_d, &
-         coef%drdy_d, coef%dsdy_d, coef%dtdy_d, &
-         coef%drdz_d, coef%dsdz_d, coef%dtdz_d, &
+         coef%metrics%drdx_d, coef%metrics%dsdx_d, coef%metrics%dtdx_d, &
+         coef%metrics%drdy_d, coef%metrics%dsdy_d, coef%metrics%dtdy_d, &
+         coef%metrics%drdz_d, coef%metrics%dsdz_d, coef%metrics%dtdz_d, &
          Xh%dr_inv_d, Xh%ds_inv_d, Xh%dt_inv_d, &
-         coef%jacinv_d, nelv, Xh%lx)
+         coef%metrics%jacinv_d, nelv, Xh%lx)
     cfl = real(cfl_xp, kind=dp)
 #elif HAVE_METAL
     cfl_rp = metal_cfl(real(dt, kind=rp), u_d, v_d, w_d, &
-         coef%drdx_d, coef%dsdx_d, coef%dtdx_d, &
-         coef%drdy_d, coef%dsdy_d, coef%dtdy_d, &
-         coef%drdz_d, coef%dsdz_d, coef%dtdz_d, &
+         coef%metrics%drdx_d, coef%metrics%dsdx_d, coef%metrics%dtdx_d, &
+         coef%metrics%drdy_d, coef%metrics%dsdy_d, coef%metrics%dtdy_d, &
+         coef%metrics%drdz_d, coef%metrics%dsdz_d, coef%metrics%dtdz_d, &
          Xh%dr_inv_d, Xh%ds_inv_d, Xh%dt_inv_d, &
-         coef%jacinv_d, nelv, Xh%lx)
+         coef%metrics%jacinv_d, nelv, Xh%lx)
     cfl = real(cfl_rp, kind=dp)
 #else
     cfl = 0.0_dp
@@ -1098,27 +1098,27 @@ contains
 
 #ifdef HAVE_HIP
     call hip_set_convect_rst(cr_d, cs_d, ct_d, cx_d, cy_d, cz_d, &
-         coef%drdx_d, coef%dsdx_d, coef%dtdx_d, &
-         coef%drdy_d, coef%dsdy_d, coef%dtdy_d, &
-         coef%drdz_d, coef%dsdz_d, coef%dtdz_d, &
+         coef%metrics%drdx_d, coef%metrics%dsdx_d, coef%metrics%dtdx_d, &
+         coef%metrics%drdy_d, coef%metrics%dsdy_d, coef%metrics%dtdy_d, &
+         coef%metrics%drdz_d, coef%metrics%dsdz_d, coef%metrics%dtdz_d, &
          Xh%w3_d, coef%msh%nelv, Xh%lx)
 #elif HAVE_CUDA
     call cuda_set_convect_rst(cr_d, cs_d, ct_d, cx_d, cy_d, cz_d, &
-         coef%drdx_d, coef%dsdx_d, coef%dtdx_d, &
-         coef%drdy_d, coef%dsdy_d, coef%dtdy_d, &
-         coef%drdz_d, coef%dsdz_d, coef%dtdz_d, &
+         coef%metrics%drdx_d, coef%metrics%dsdx_d, coef%metrics%dtdx_d, &
+         coef%metrics%drdy_d, coef%metrics%dsdy_d, coef%metrics%dtdy_d, &
+         coef%metrics%drdz_d, coef%metrics%dsdz_d, coef%metrics%dtdz_d, &
          Xh%w3_d, coef%msh%nelv, Xh%lx)
 #elif HAVE_OPENCL
     call opencl_set_convect_rst(cr_d, cs_d, ct_d, cx_d, cy_d, cz_d, &
-         coef%drdx_d, coef%dsdx_d, coef%dtdx_d, &
-         coef%drdy_d, coef%dsdy_d, coef%dtdy_d, &
-         coef%drdz_d, coef%dsdz_d, coef%dtdz_d, &
+         coef%metrics%drdx_d, coef%metrics%dsdx_d, coef%metrics%dtdx_d, &
+         coef%metrics%drdy_d, coef%metrics%dsdy_d, coef%metrics%dtdy_d, &
+         coef%metrics%drdz_d, coef%metrics%dsdz_d, coef%metrics%dtdz_d, &
          Xh%w3_d, coef%msh%nelv, Xh%lx)
 #elif HAVE_METAL
     call metal_set_convect_rst(cr_d, cs_d, ct_d, cx_d, cy_d, cz_d, &
-         coef%drdx_d, coef%dsdx_d, coef%dtdx_d, &
-         coef%drdy_d, coef%dsdy_d, coef%dtdy_d, &
-         coef%drdz_d, coef%dsdz_d, coef%dtdz_d, &
+         coef%metrics%drdx_d, coef%metrics%dsdx_d, coef%metrics%dtdx_d, &
+         coef%metrics%drdy_d, coef%metrics%dsdy_d, coef%metrics%dtdy_d, &
+         coef%metrics%drdz_d, coef%metrics%dsdz_d, coef%metrics%dtdz_d, &
          Xh%w3_d, coef%msh%nelv, Xh%lx)
 #else
     call neko_error('No device backend configured')

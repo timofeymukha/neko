@@ -117,17 +117,26 @@ contains
     call neko_scratch_registry%request_field(a33, temp_indices(9), .false.)
 
     ! Compute the derivatives of the velocity (the alpha tensor)
-    call dudxyz(a11%x_d, u%x_d, coef%drdx_d, coef%dsdx_d, coef%dtdx_d, coef)
-    call dudxyz(a12%x_d, u%x_d, coef%drdy_d, coef%dsdy_d, coef%dtdy_d, coef)
-    call dudxyz(a13%x_d, u%x_d, coef%drdz_d, coef%dsdz_d, coef%dtdz_d, coef)
+    call dudxyz(a11%x_d, u%x_d, coef%metrics%drdx_d, coef%metrics%dsdx_d, &
+         coef%metrics%dtdx_d, coef)
+    call dudxyz(a12%x_d, u%x_d, coef%metrics%drdy_d, coef%metrics%dsdy_d, &
+         coef%metrics%dtdy_d, coef)
+    call dudxyz(a13%x_d, u%x_d, coef%metrics%drdz_d, coef%metrics%dsdz_d, &
+         coef%metrics%dtdz_d, coef)
 
-    call dudxyz(a21%x_d, v%x_d, coef%drdx_d, coef%dsdx_d, coef%dtdx_d, coef)
-    call dudxyz(a22%x_d, v%x_d, coef%drdy_d, coef%dsdy_d, coef%dtdy_d, coef)
-    call dudxyz(a23%x_d, v%x_d, coef%drdz_d, coef%dsdz_d, coef%dtdz_d, coef)
+    call dudxyz(a21%x_d, v%x_d, coef%metrics%drdx_d, coef%metrics%dsdx_d, &
+         coef%metrics%dtdx_d, coef)
+    call dudxyz(a22%x_d, v%x_d, coef%metrics%drdy_d, coef%metrics%dsdy_d, &
+         coef%metrics%dtdy_d, coef)
+    call dudxyz(a23%x_d, v%x_d, coef%metrics%drdz_d, coef%metrics%dsdz_d, &
+         coef%metrics%dtdz_d, coef)
 
-    call dudxyz(a31%x_d, w%x_d, coef%drdx_d, coef%dsdx_d, coef%dtdx_d, coef)
-    call dudxyz(a32%x_d, w%x_d, coef%drdy_d, coef%dsdy_d, coef%dtdy_d, coef)
-    call dudxyz(a33%x_d, w%x_d, coef%drdz_d, coef%dsdz_d, coef%dtdz_d, coef)
+    call dudxyz(a31%x_d, w%x_d, coef%metrics%drdx_d, coef%metrics%dsdx_d, &
+         coef%metrics%dtdx_d, coef)
+    call dudxyz(a32%x_d, w%x_d, coef%metrics%drdy_d, coef%metrics%dsdy_d, &
+         coef%metrics%dtdy_d, coef)
+    call dudxyz(a33%x_d, w%x_d, coef%metrics%drdz_d, coef%metrics%dsdz_d, &
+         coef%metrics%dtdz_d, coef)
 
     call coef%gs_h%op(a11%x, a12%x, a13%x, a11%dof%size(), GS_OP_ADD, &
          glb_cmd_event)
@@ -146,12 +155,15 @@ contains
        call neko_scratch_registry%request_field(dTdz, temp_indices_buoy(3), &
             .false.)
 
-       call dudxyz(dTdx%x_d, temperature%x_d, coef%drdx_d, coef%dsdx_d, &
-            coef%dtdx_d, coef)
-       call dudxyz(dTdy%x_d, temperature%x_d, coef%drdy_d, coef%dsdy_d, &
-            coef%dtdy_d, coef)
-       call dudxyz(dTdz%x_d, temperature%x_d, coef%drdz_d, coef%dsdz_d, &
-            coef%dtdz_d, coef)
+       call dudxyz(dTdx%x_d, temperature%x_d, coef%metrics%drdx_d, &
+            coef%metrics%dsdx_d, &
+            coef%metrics%dtdx_d, coef)
+       call dudxyz(dTdy%x_d, temperature%x_d, coef%metrics%drdy_d, &
+            coef%metrics%dsdy_d, &
+            coef%metrics%dtdy_d, coef)
+       call dudxyz(dTdz%x_d, temperature%x_d, coef%metrics%drdz_d, &
+            coef%metrics%dsdz_d, &
+            coef%metrics%dtdz_d, coef)
 
        call device_vreman_nut_compute_buoy(a11%x_d, a12%x_d, a13%x_d, &
             a21%x_d, a22%x_d, a23%x_d, &

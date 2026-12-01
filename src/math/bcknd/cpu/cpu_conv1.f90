@@ -66,10 +66,13 @@ contains
     real(kind=rp), intent(in) :: vy(Xh%lx, Xh%ly, Xh%lz, e_len)
     real(kind=rp), intent(in) :: vz(Xh%lx, Xh%ly, Xh%lz, e_len)
 
-    associate(drdx => coef%drdx, drdy => coef%drdy, drdz => coef%drdz, &
-         dsdx => coef%dsdx, dsdy => coef%dsdy, dsdz => coef%dsdz, &
-         dtdx => coef%dtdx, dtdy => coef%dtdy, dtdz => coef%dtdz, &
-         jacinv => coef%jacinv)
+    associate(drdx => coef%metrics%drdx, drdy => coef%metrics%drdy, &
+         drdz => coef%metrics%drdz, &
+         dsdx => coef%metrics%dsdx, dsdy => coef%metrics%dsdy, &
+         dsdz => coef%metrics%dsdz, &
+         dtdx => coef%metrics%dtdx, dtdy => coef%metrics%dtdy, &
+         dtdz => coef%metrics%dtdz, &
+         jacinv => coef%metrics%jacinv)
       !$omp parallel
       select case (Xh%lx)
       case (14)
@@ -1256,10 +1259,13 @@ contains
     real(kind=rp), intent(in) :: vy(Xh%lx, Xh%ly, Xh%lz, e_len)
     real(kind=rp), intent(in) :: vz(Xh%lx, Xh%ly, Xh%lz, e_len)
 
-    associate(drdx => coef%drdx, drdy => coef%drdy, drdz => coef%drdz, &
-         dsdx => coef%dsdx, dsdy => coef%dsdy, dsdz => coef%dsdz, &
-         dtdx => coef%dtdx, dtdy => coef%dtdy, dtdz => coef%dtdz, &
-         jacinv => coef%jacinv)
+    associate(drdx => coef%metrics%drdx, drdy => coef%metrics%drdy, &
+         drdz => coef%metrics%drdz, &
+         dsdx => coef%metrics%dsdx, dsdy => coef%metrics%dsdy, &
+         dsdz => coef%metrics%dsdz, &
+         dtdx => coef%metrics%dtdx, dtdy => coef%metrics%dtdy, &
+         dtdz => coef%metrics%dtdz, &
+         jacinv => coef%metrics%jacinv)
       select case (Xh%lx)
       case (14)
          call cpu_conv1_lx14_single(du, u, vx, vy, vz, Xh%dx, Xh%dy, Xh%dz, &

@@ -475,37 +475,37 @@ contains
     call compressible_res_inviscid_div_hip(rhs_rho_field%x_d, rhs_m_x%x_d, &
          rhs_m_y%x_d, rhs_m_z%x_d, rhs_E%x_d, rho_field%x_d, m_x%x_d, &
          m_y%x_d, m_z%x_d, E%x_d, p%x_d, u%x_d, v%x_d, w%x_d, &
-         coef%drdx_d, coef%dsdx_d, coef%dtdx_d, &
-         coef%drdy_d, coef%dsdy_d, coef%dtdy_d, &
-         coef%drdz_d, coef%dsdz_d, coef%dtdz_d, &
-         coef%Xh%dx_d, coef%Xh%dy_d, coef%Xh%dz_d, coef%jacinv_d, &
+         coef%metrics%drdx_d, coef%metrics%dsdx_d, coef%metrics%dtdx_d, &
+         coef%metrics%drdy_d, coef%metrics%dsdy_d, coef%metrics%dtdy_d, &
+         coef%metrics%drdz_d, coef%metrics%dsdz_d, coef%metrics%dtdz_d, &
+         coef%Xh%dx_d, coef%Xh%dy_d, coef%Xh%dz_d, coef%metrics%jacinv_d, &
          coef%msh%nelv, coef%Xh%lx)
 #elif HAVE_CUDA
     call compressible_res_inviscid_div_cuda(rhs_rho_field%x_d, rhs_m_x%x_d, &
          rhs_m_y%x_d, rhs_m_z%x_d, rhs_E%x_d, rho_field%x_d, m_x%x_d, &
          m_y%x_d, m_z%x_d, E%x_d, p%x_d, u%x_d, v%x_d, w%x_d, &
-         coef%drdx_d, coef%dsdx_d, coef%dtdx_d, &
-         coef%drdy_d, coef%dsdy_d, coef%dtdy_d, &
-         coef%drdz_d, coef%dsdz_d, coef%dtdz_d, &
-         coef%Xh%dx_d, coef%Xh%dy_d, coef%Xh%dz_d, coef%jacinv_d, &
+         coef%metrics%drdx_d, coef%metrics%dsdx_d, coef%metrics%dtdx_d, &
+         coef%metrics%drdy_d, coef%metrics%dsdy_d, coef%metrics%dtdy_d, &
+         coef%metrics%drdz_d, coef%metrics%dsdz_d, coef%metrics%dtdz_d, &
+         coef%Xh%dx_d, coef%Xh%dy_d, coef%Xh%dz_d, coef%metrics%jacinv_d, &
          coef%msh%nelv, coef%Xh%lx)
 #elif HAVE_OPENCL
     call compressible_res_inviscid_div_opencl(rhs_rho_field%x_d, rhs_m_x%x_d, &
          rhs_m_y%x_d, rhs_m_z%x_d, rhs_E%x_d, rho_field%x_d, m_x%x_d, &
          m_y%x_d, m_z%x_d, E%x_d, p%x_d, u%x_d, v%x_d, w%x_d, &
-         coef%drdx_d, coef%dsdx_d, coef%dtdx_d, &
-         coef%drdy_d, coef%dsdy_d, coef%dtdy_d, &
-         coef%drdz_d, coef%dsdz_d, coef%dtdz_d, &
-         coef%Xh%dx_d, coef%Xh%dy_d, coef%Xh%dz_d, coef%jacinv_d, &
+         coef%metrics%drdx_d, coef%metrics%dsdx_d, coef%metrics%dtdx_d, &
+         coef%metrics%drdy_d, coef%metrics%dsdy_d, coef%metrics%dtdy_d, &
+         coef%metrics%drdz_d, coef%metrics%dsdz_d, coef%metrics%dtdz_d, &
+         coef%Xh%dx_d, coef%Xh%dy_d, coef%Xh%dz_d, coef%metrics%jacinv_d, &
          coef%msh%nelv, coef%Xh%lx)
 #elif HAVE_METAL
     call compressible_res_inviscid_div_metal(rhs_rho_field%x_d, rhs_m_x%x_d, &
          rhs_m_y%x_d, rhs_m_z%x_d, rhs_E%x_d, rho_field%x_d, m_x%x_d, &
          m_y%x_d, m_z%x_d, E%x_d, p%x_d, u%x_d, v%x_d, w%x_d, &
-         coef%drdx_d, coef%dsdx_d, coef%dtdx_d, &
-         coef%drdy_d, coef%dsdy_d, coef%dtdy_d, &
-         coef%drdz_d, coef%dsdz_d, coef%dtdz_d, &
-         coef%Xh%dx_d, coef%Xh%dy_d, coef%Xh%dz_d, coef%jacinv_d, &
+         coef%metrics%drdx_d, coef%metrics%dsdx_d, coef%metrics%dtdx_d, &
+         coef%metrics%drdy_d, coef%metrics%dsdy_d, coef%metrics%dtdy_d, &
+         coef%metrics%drdz_d, coef%metrics%dsdz_d, coef%metrics%dtdz_d, &
+         coef%Xh%dx_d, coef%Xh%dy_d, coef%Xh%dz_d, coef%metrics%jacinv_d, &
          coef%msh%nelv, coef%Xh%lx)
 #endif
 

@@ -102,17 +102,26 @@ contains
     call neko_scratch_registry%request_field(g33, temp_indices(9), .false.)
 
     ! Compute the derivatives of the velocity (the components of the g tensor)
-    call dudxyz(g11%x_d, u%x_d, coef%drdx_d, coef%dsdx_d, coef%dtdx_d, coef)
-    call dudxyz(g12%x_d, u%x_d, coef%drdy_d, coef%dsdy_d, coef%dtdy_d, coef)
-    call dudxyz(g13%x_d, u%x_d, coef%drdz_d, coef%dsdz_d, coef%dtdz_d, coef)
+    call dudxyz(g11%x_d, u%x_d, coef%metrics%drdx_d, coef%metrics%dsdx_d, &
+         coef%metrics%dtdx_d, coef)
+    call dudxyz(g12%x_d, u%x_d, coef%metrics%drdy_d, coef%metrics%dsdy_d, &
+         coef%metrics%dtdy_d, coef)
+    call dudxyz(g13%x_d, u%x_d, coef%metrics%drdz_d, coef%metrics%dsdz_d, &
+         coef%metrics%dtdz_d, coef)
 
-    call dudxyz(g21%x_d, v%x_d, coef%drdx_d, coef%dsdx_d, coef%dtdx_d, coef)
-    call dudxyz(g22%x_d, v%x_d, coef%drdy_d, coef%dsdy_d, coef%dtdy_d, coef)
-    call dudxyz(g23%x_d, v%x_d, coef%drdz_d, coef%dsdz_d, coef%dtdz_d, coef)
+    call dudxyz(g21%x_d, v%x_d, coef%metrics%drdx_d, coef%metrics%dsdx_d, &
+         coef%metrics%dtdx_d, coef)
+    call dudxyz(g22%x_d, v%x_d, coef%metrics%drdy_d, coef%metrics%dsdy_d, &
+         coef%metrics%dtdy_d, coef)
+    call dudxyz(g23%x_d, v%x_d, coef%metrics%drdz_d, coef%metrics%dsdz_d, &
+         coef%metrics%dtdz_d, coef)
 
-    call dudxyz(g31%x_d, w%x_d, coef%drdx_d, coef%dsdx_d, coef%dtdx_d, coef)
-    call dudxyz(g32%x_d, w%x_d, coef%drdy_d, coef%dsdy_d, coef%dtdy_d, coef)
-    call dudxyz(g33%x_d, w%x_d, coef%drdz_d, coef%dsdz_d, coef%dtdz_d, coef)
+    call dudxyz(g31%x_d, w%x_d, coef%metrics%drdx_d, coef%metrics%dsdx_d, &
+         coef%metrics%dtdx_d, coef)
+    call dudxyz(g32%x_d, w%x_d, coef%metrics%drdy_d, coef%metrics%dsdy_d, &
+         coef%metrics%dtdy_d, coef)
+    call dudxyz(g33%x_d, w%x_d, coef%metrics%drdz_d, coef%metrics%dsdz_d, &
+         coef%metrics%dtdz_d, coef)
 
     call coef%gs_h%op(g11%x, g12%x, g13%x, g11%dof%size(), GS_OP_ADD, &
          glb_cmd_event)

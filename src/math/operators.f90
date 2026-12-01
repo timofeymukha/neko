@@ -205,10 +205,12 @@ contains
     call neko_scratch_registry%request_field(work, ind, .false.)
 
     ! Get dux / dx
-    call dudxyz(res, ux, coef%drdx, coef%dsdx, coef%dtdx, coef)
+    call dudxyz(res, ux, coef%metrics%drdx, coef%metrics%dsdx, &
+         coef%metrics%dtdx, coef)
 
     ! Get duy / dy
-    call dudxyz(work%x, uy, coef%drdy, coef%dsdy, coef%dtdy, coef)
+    call dudxyz(work%x, uy, coef%metrics%drdy, coef%metrics%dsdy, &
+         coef%metrics%dtdy, coef)
     if (NEKO_BCKND_DEVICE .eq. 1) then
        call device_add2(res_d, work%x_d, work%size())
     else
@@ -216,7 +218,8 @@ contains
     end if
 
     ! Get dux / dz
-    call dudxyz(work%x, uz, coef%drdz, coef%dsdz, coef%dtdz, coef)
+    call dudxyz(work%x, uz, coef%metrics%drdz, coef%metrics%dsdz, &
+         coef%metrics%dtdz, coef)
     if (NEKO_BCKND_DEVICE .eq. 1) then
        call device_add2(res_d, work%x_d, work%size())
     else
@@ -243,14 +246,17 @@ contains
     call neko_scratch_registry%request_field(work, ind, .false.)
 
     ! Get dux / dx
-    call dudxyz(res_d, ux_d, coef%drdx_d, coef%dsdx_d, coef%dtdx_d, coef)
+    call dudxyz(res_d, ux_d, coef%metrics%drdx_d, coef%metrics%dsdx_d, &
+         coef%metrics%dtdx_d, coef)
 
     ! Get duy / dy
-    call dudxyz(work%x_d, uy_d, coef%drdy_d, coef%dsdy_d, coef%dtdy_d, coef)
+    call dudxyz(work%x_d, uy_d, coef%metrics%drdy_d, coef%metrics%dsdy_d, &
+         coef%metrics%dtdy_d, coef)
     call device_add2(res_d, work%x_d, work%size())
 
     ! Get duz / dz
-    call dudxyz(work%x_d, uz_d, coef%drdz_d, coef%dsdz_d, coef%dtdz_d, coef)
+    call dudxyz(work%x_d, uz_d, coef%metrics%drdz_d, coef%metrics%dsdz_d, &
+         coef%metrics%dtdz_d, coef)
     call device_add2(res_d, work%x_d, work%size())
 
     call neko_scratch_registry%relinquish_field(ind)
@@ -270,9 +276,12 @@ contains
     real(kind=rp), contiguous, dimension(:,:,:,:), intent(inout) :: uz
     real(kind=rp), contiguous, dimension(:,:,:,:), intent(in) :: u
 
-    call dudxyz(ux, u, coef%drdx, coef%dsdx, coef%dtdx, coef)
-    call dudxyz(uy, u, coef%drdy, coef%dsdy, coef%dtdy, coef)
-    call dudxyz(uz, u, coef%drdz, coef%dsdz, coef%dtdz, coef)
+    call dudxyz(ux, u, coef%metrics%drdx, coef%metrics%dsdx, &
+         coef%metrics%dtdx, coef)
+    call dudxyz(uy, u, coef%metrics%drdy, coef%metrics%dsdy, &
+         coef%metrics%dtdy, coef)
+    call dudxyz(uz, u, coef%metrics%drdz, coef%metrics%dsdz, &
+         coef%metrics%dtdz, coef)
 
   end subroutine grad_r4
 
@@ -287,9 +296,12 @@ contains
     type(c_ptr), intent(inout) :: ux_d, uy_d, uz_d
     type(c_ptr), intent(in) :: u_d
 
-    call dudxyz(ux_d, u_d, coef%drdx_d, coef%dsdx_d, coef%dtdx_d, coef)
-    call dudxyz(uy_d, u_d, coef%drdy_d, coef%dsdy_d, coef%dtdy_d, coef)
-    call dudxyz(uz_d, u_d, coef%drdz_d, coef%dsdz_d, coef%dtdz_d, coef)
+    call dudxyz(ux_d, u_d, coef%metrics%drdx_d, coef%metrics%dsdx_d, &
+         coef%metrics%dtdx_d, coef)
+    call dudxyz(uy_d, u_d, coef%metrics%drdy_d, coef%metrics%dsdy_d, &
+         coef%metrics%dtdy_d, coef)
+    call dudxyz(uz_d, u_d, coef%metrics%drdz_d, coef%metrics%dsdz_d, &
+         coef%metrics%dtdz_d, coef)
 
   end subroutine grad_d
 
@@ -746,40 +758,58 @@ contains
        v_d = device_get_ptr(v)
        w_d = device_get_ptr(w)
 
-       call dudxyz(s12_d, u_d, coef%drdy_d, coef%dsdy_d, coef%dtdy_d, coef)
-       call dudxyz(s11_d, v_d, coef%drdx_d, coef%dsdx_d, coef%dtdx_d, coef)
+       call dudxyz(s12_d, u_d, coef%metrics%drdy_d, coef%metrics%dsdy_d, &
+            coef%metrics%dtdy_d, coef)
+       call dudxyz(s11_d, v_d, coef%metrics%drdx_d, coef%metrics%dsdx_d, &
+            coef%metrics%dtdx_d, coef)
        call device_add2(s12_d, s11_d, nelv*lxyz)
 
-       call dudxyz(s13_d, u_d, coef%drdz_d, coef%dsdz_d, coef%dtdz_d, coef)
-       call dudxyz(s11_d, w_d, coef%drdx_d, coef%dsdx_d, coef%dtdx_d, coef)
+       call dudxyz(s13_d, u_d, coef%metrics%drdz_d, coef%metrics%dsdz_d, &
+            coef%metrics%dtdz_d, coef)
+       call dudxyz(s11_d, w_d, coef%metrics%drdx_d, coef%metrics%dsdx_d, &
+            coef%metrics%dtdx_d, coef)
        call device_add2(s13_d, s11_d, nelv*lxyz)
 
-       call dudxyz(s23_d, v_d, coef%drdz_d, coef%dsdz_d, coef%dtdz_d, coef)
-       call dudxyz(s11_d, w_d, coef%drdy_d, coef%dsdy_d, coef%dtdy_d, coef)
+       call dudxyz(s23_d, v_d, coef%metrics%drdz_d, coef%metrics%dsdz_d, &
+            coef%metrics%dtdz_d, coef)
+       call dudxyz(s11_d, w_d, coef%metrics%drdy_d, coef%metrics%dsdy_d, &
+            coef%metrics%dtdy_d, coef)
        call device_add2(s23_d, s11_d, nelv*lxyz)
 
-       call dudxyz(s11_d, u_d, coef%drdx_d, coef%dsdx_d, coef%dtdx_d, coef)
-       call dudxyz(s22_d, v_d, coef%drdy_d, coef%dsdy_d, coef%dtdy_d, coef)
-       call dudxyz(s33_d, w_d, coef%drdz_d, coef%dsdz_d, coef%dtdz_d, coef)
+       call dudxyz(s11_d, u_d, coef%metrics%drdx_d, coef%metrics%dsdx_d, &
+            coef%metrics%dtdx_d, coef)
+       call dudxyz(s22_d, v_d, coef%metrics%drdy_d, coef%metrics%dsdy_d, &
+            coef%metrics%dtdy_d, coef)
+       call dudxyz(s33_d, w_d, coef%metrics%drdz_d, coef%metrics%dsdz_d, &
+            coef%metrics%dtdz_d, coef)
        call device_cmult(s12_d, 0.5_rp, nelv*lxyz)
        call device_cmult(s13_d, 0.5_rp, nelv*lxyz)
        call device_cmult(s23_d, 0.5_rp, nelv*lxyz)
     else
-       call dudxyz(s12, u, coef%drdy, coef%dsdy, coef%dtdy, coef)
-       call dudxyz(s11, v, coef%drdx, coef%dsdx, coef%dtdx, coef)
+       call dudxyz(s12, u, coef%metrics%drdy, coef%metrics%dsdy, &
+            coef%metrics%dtdy, coef)
+       call dudxyz(s11, v, coef%metrics%drdx, coef%metrics%dsdx, &
+            coef%metrics%dtdx, coef)
        call add2(s12, s11, nelv*lxyz)
 
-       call dudxyz(s13, u, coef%drdz, coef%dsdz, coef%dtdz, coef)
-       call dudxyz(s11, w, coef%drdx, coef%dsdx, coef%dtdx, coef)
+       call dudxyz(s13, u, coef%metrics%drdz, coef%metrics%dsdz, &
+            coef%metrics%dtdz, coef)
+       call dudxyz(s11, w, coef%metrics%drdx, coef%metrics%dsdx, &
+            coef%metrics%dtdx, coef)
        call add2(s13, s11, nelv*lxyz)
 
-       call dudxyz(s23, v, coef%drdz, coef%dsdz, coef%dtdz, coef)
-       call dudxyz(s11, w, coef%drdy, coef%dsdy, coef%dtdy, coef)
+       call dudxyz(s23, v, coef%metrics%drdz, coef%metrics%dsdz, &
+            coef%metrics%dtdz, coef)
+       call dudxyz(s11, w, coef%metrics%drdy, coef%metrics%dsdy, &
+            coef%metrics%dtdy, coef)
        call add2(s23, s11, nelv*lxyz)
 
-       call dudxyz(s11, u, coef%drdx, coef%dsdx, coef%dtdx, coef)
-       call dudxyz(s22, v, coef%drdy, coef%dsdy, coef%dtdy, coef)
-       call dudxyz(s33, w, coef%drdz, coef%dsdz, coef%dtdz, coef)
+       call dudxyz(s11, u, coef%metrics%drdx, coef%metrics%dsdx, &
+            coef%metrics%dtdx, coef)
+       call dudxyz(s22, v, coef%metrics%drdy, coef%metrics%dsdy, &
+            coef%metrics%dtdy, coef)
+       call dudxyz(s33, w, coef%metrics%drdz, coef%metrics%dsdz, &
+            coef%metrics%dtdz, coef)
        call cmult(s12, 0.5_rp, nelv*lxyz)
        call cmult(s13, 0.5_rp, nelv*lxyz)
        call cmult(s23, 0.5_rp, nelv*lxyz)
@@ -810,21 +840,30 @@ contains
     nelv = coef%msh%nelv
     lxyz = coef%Xh%lxyz
 
-    call dudxyz(s12_d, u_d, coef%drdy_d, coef%dsdy_d, coef%dtdy_d, coef)
-    call dudxyz(s11_d, v_d, coef%drdx_d, coef%dsdx_d, coef%dtdx_d, coef)
+    call dudxyz(s12_d, u_d, coef%metrics%drdy_d, coef%metrics%dsdy_d, &
+         coef%metrics%dtdy_d, coef)
+    call dudxyz(s11_d, v_d, coef%metrics%drdx_d, coef%metrics%dsdx_d, &
+         coef%metrics%dtdx_d, coef)
     call device_add2(s12_d, s11_d, nelv*lxyz)
 
-    call dudxyz(s13_d, u_d, coef%drdz_d, coef%dsdz_d, coef%dtdz_d, coef)
-    call dudxyz(s11_d, w_d, coef%drdx_d, coef%dsdx_d, coef%dtdx_d, coef)
+    call dudxyz(s13_d, u_d, coef%metrics%drdz_d, coef%metrics%dsdz_d, &
+         coef%metrics%dtdz_d, coef)
+    call dudxyz(s11_d, w_d, coef%metrics%drdx_d, coef%metrics%dsdx_d, &
+         coef%metrics%dtdx_d, coef)
     call device_add2(s13_d, s11_d, nelv*lxyz)
 
-    call dudxyz(s23_d, v_d, coef%drdz_d, coef%dsdz_d, coef%dtdz_d, coef)
-    call dudxyz(s11_d, w_d, coef%drdy_d, coef%dsdy_d, coef%dtdy_d, coef)
+    call dudxyz(s23_d, v_d, coef%metrics%drdz_d, coef%metrics%dsdz_d, &
+         coef%metrics%dtdz_d, coef)
+    call dudxyz(s11_d, w_d, coef%metrics%drdy_d, coef%metrics%dsdy_d, &
+         coef%metrics%dtdy_d, coef)
     call device_add2(s23_d, s11_d, nelv*lxyz)
 
-    call dudxyz(s11_d, u_d, coef%drdx_d, coef%dsdx_d, coef%dtdx_d, coef)
-    call dudxyz(s22_d, v_d, coef%drdy_d, coef%dsdy_d, coef%dtdy_d, coef)
-    call dudxyz(s33_d, w_d, coef%drdz_d, coef%dsdz_d, coef%dtdz_d, coef)
+    call dudxyz(s11_d, u_d, coef%metrics%drdx_d, coef%metrics%dsdx_d, &
+         coef%metrics%dtdx_d, coef)
+    call dudxyz(s22_d, v_d, coef%metrics%drdy_d, coef%metrics%dsdy_d, &
+         coef%metrics%dtdy_d, coef)
+    call dudxyz(s33_d, w_d, coef%metrics%drdz_d, coef%metrics%dsdz_d, &
+         coef%metrics%dtdz_d, coef)
     call device_cmult(s12_d, 0.5_rp, nelv*lxyz)
     call device_cmult(s13_d, 0.5_rp, nelv*lxyz)
     call device_cmult(s23_d, 0.5_rp, nelv*lxyz)
@@ -852,40 +891,58 @@ contains
     n = coef%Xh%lxyz * coef%msh%nelv
 
     if (NEKO_BCKND_DEVICE .eq. 1) then
-       call dudxyz(s12%x_d, u%x_d, coef%drdy_d, coef%dsdy_d, coef%dtdy_d, coef)
-       call dudxyz(s11%x_d, v%x_d, coef%drdx_d, coef%dsdx_d, coef%dtdx_d, coef)
+       call dudxyz(s12%x_d, u%x_d, coef%metrics%drdy_d, coef%metrics%dsdy_d, &
+            coef%metrics%dtdy_d, coef)
+       call dudxyz(s11%x_d, v%x_d, coef%metrics%drdx_d, coef%metrics%dsdx_d, &
+            coef%metrics%dtdx_d, coef)
        call device_add2(s12%x_d, s11%x_d, n)
 
-       call dudxyz(s13%x_d, u%x_d, coef%drdz_d, coef%dsdz_d, coef%dtdz_d, coef)
-       call dudxyz(s11%x_d, w%x_d, coef%drdx_d, coef%dsdx_d, coef%dtdx_d, coef)
+       call dudxyz(s13%x_d, u%x_d, coef%metrics%drdz_d, coef%metrics%dsdz_d, &
+            coef%metrics%dtdz_d, coef)
+       call dudxyz(s11%x_d, w%x_d, coef%metrics%drdx_d, coef%metrics%dsdx_d, &
+            coef%metrics%dtdx_d, coef)
        call device_add2(s13%x_d, s11%x_d, n)
 
-       call dudxyz(s23%x_d, v%x_d, coef%drdz_d, coef%dsdz_d, coef%dtdz_d, coef)
-       call dudxyz(s11%x_d, w%x_d, coef%drdy_d, coef%dsdy_d, coef%dtdy_d, coef)
+       call dudxyz(s23%x_d, v%x_d, coef%metrics%drdz_d, coef%metrics%dsdz_d, &
+            coef%metrics%dtdz_d, coef)
+       call dudxyz(s11%x_d, w%x_d, coef%metrics%drdy_d, coef%metrics%dsdy_d, &
+            coef%metrics%dtdy_d, coef)
        call device_add2(s23%x_d, s11%x_d, n)
 
-       call dudxyz(s11%x_d, u%x_d, coef%drdx_d, coef%dsdx_d, coef%dtdx_d, coef)
-       call dudxyz(s22%x_d, v%x_d, coef%drdy_d, coef%dsdy_d, coef%dtdy_d, coef)
-       call dudxyz(s33%x_d, w%x_d, coef%drdz_d, coef%dsdz_d, coef%dtdz_d, coef)
+       call dudxyz(s11%x_d, u%x_d, coef%metrics%drdx_d, coef%metrics%dsdx_d, &
+            coef%metrics%dtdx_d, coef)
+       call dudxyz(s22%x_d, v%x_d, coef%metrics%drdy_d, coef%metrics%dsdy_d, &
+            coef%metrics%dtdy_d, coef)
+       call dudxyz(s33%x_d, w%x_d, coef%metrics%drdz_d, coef%metrics%dsdz_d, &
+            coef%metrics%dtdz_d, coef)
        call device_cmult(s12%x_d, 0.5_rp, n)
        call device_cmult(s13%x_d, 0.5_rp, n)
        call device_cmult(s23%x_d, 0.5_rp, n)
     else
-       call dudxyz(s12%x, u%x, coef%drdy, coef%dsdy, coef%dtdy, coef)
-       call dudxyz(s11%x, v%x, coef%drdx, coef%dsdx, coef%dtdx, coef)
+       call dudxyz(s12%x, u%x, coef%metrics%drdy, coef%metrics%dsdy, &
+            coef%metrics%dtdy, coef)
+       call dudxyz(s11%x, v%x, coef%metrics%drdx, coef%metrics%dsdx, &
+            coef%metrics%dtdx, coef)
        call add2(s12%x, s11%x, n)
 
-       call dudxyz(s13%x, u%x, coef%drdz, coef%dsdz, coef%dtdz, coef)
-       call dudxyz(s11%x, w%x, coef%drdx, coef%dsdx, coef%dtdx, coef)
+       call dudxyz(s13%x, u%x, coef%metrics%drdz, coef%metrics%dsdz, &
+            coef%metrics%dtdz, coef)
+       call dudxyz(s11%x, w%x, coef%metrics%drdx, coef%metrics%dsdx, &
+            coef%metrics%dtdx, coef)
        call add2(s13%x, s11%x, n)
 
-       call dudxyz(s23%x, v%x, coef%drdz, coef%dsdz, coef%dtdz, coef)
-       call dudxyz(s11%x, w%x, coef%drdy, coef%dsdy, coef%dtdy, coef)
+       call dudxyz(s23%x, v%x, coef%metrics%drdz, coef%metrics%dsdz, &
+            coef%metrics%dtdz, coef)
+       call dudxyz(s11%x, w%x, coef%metrics%drdy, coef%metrics%dsdy, &
+            coef%metrics%dtdy, coef)
        call add2(s23%x, s11%x, n)
 
-       call dudxyz(s11%x, u%x, coef%drdx, coef%dsdx, coef%dtdx, coef)
-       call dudxyz(s22%x, v%x, coef%drdy, coef%dsdy, coef%dtdy, coef)
-       call dudxyz(s33%x, w%x, coef%drdz, coef%dsdz, coef%dtdz, coef)
+       call dudxyz(s11%x, u%x, coef%metrics%drdx, coef%metrics%dsdx, &
+            coef%metrics%dtdx, coef)
+       call dudxyz(s22%x, v%x, coef%metrics%drdy, coef%metrics%dsdy, &
+            coef%metrics%dtdy, coef)
+       call dudxyz(s33%x, w%x, coef%metrics%drdz, coef%metrics%dsdz, &
+            coef%metrics%dtdz, coef)
        call cmult(s12%x, 0.5_rp, n)
        call cmult(s13%x, 0.5_rp, n)
        call cmult(s23%x, 0.5_rp, n)

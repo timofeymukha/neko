@@ -225,15 +225,18 @@ contains
       !   Compute pressure
 
       if (this%flow_dir .eq. 1) then
-         call cdtp(p_res%x, c_Xh%h1, c_Xh%drdx, c_Xh%dsdx, c_Xh%dtdx, c_Xh)
+         call cdtp(p_res%x, c_Xh%h1, c_Xh%metrics%drdx, c_Xh%metrics%dsdx, &
+              c_Xh%metrics%dtdx, c_Xh)
       end if
 
       if (this%flow_dir .eq. 2) then
-         call cdtp(p_res%x, c_Xh%h1, c_Xh%drdy, c_Xh%dsdy, c_Xh%dtdy, c_Xh)
+         call cdtp(p_res%x, c_Xh%h1, c_Xh%metrics%drdy, c_Xh%metrics%dsdy, &
+              c_Xh%metrics%dtdy, c_Xh)
       end if
 
       if (this%flow_dir .eq. 3) then
-         call cdtp(p_res%x, c_Xh%h1, c_Xh%drdz, c_Xh%dsdz, c_Xh%dtdz, c_Xh)
+         call cdtp(p_res%x, c_Xh%h1, c_Xh%metrics%drdz, c_Xh%metrics%dsdz, &
+              c_Xh%metrics%dtdz, c_Xh)
       end if
 
       call gs_Xh%op(p_res, GS_OP_ADD)

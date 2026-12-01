@@ -101,17 +101,26 @@ contains
 
 
     ! Compute the velocity gradient tensor g
-    call dudxyz(g11%x, u%x, coef%drdx, coef%dsdx, coef%dtdx, coef)
-    call dudxyz(g12%x, u%x, coef%drdy, coef%dsdy, coef%dtdy, coef)
-    call dudxyz(g13%x, u%x, coef%drdz, coef%dsdz, coef%dtdz, coef)
+    call dudxyz(g11%x, u%x, coef%metrics%drdx, coef%metrics%dsdx, &
+         coef%metrics%dtdx, coef)
+    call dudxyz(g12%x, u%x, coef%metrics%drdy, coef%metrics%dsdy, &
+         coef%metrics%dtdy, coef)
+    call dudxyz(g13%x, u%x, coef%metrics%drdz, coef%metrics%dsdz, &
+         coef%metrics%dtdz, coef)
 
-    call dudxyz(g21%x, v%x, coef%drdx, coef%dsdx, coef%dtdx, coef)
-    call dudxyz(g22%x, v%x, coef%drdy, coef%dsdy, coef%dtdy, coef)
-    call dudxyz(g23%x, v%x, coef%drdz, coef%dsdz, coef%dtdz, coef)
+    call dudxyz(g21%x, v%x, coef%metrics%drdx, coef%metrics%dsdx, &
+         coef%metrics%dtdx, coef)
+    call dudxyz(g22%x, v%x, coef%metrics%drdy, coef%metrics%dsdy, &
+         coef%metrics%dtdy, coef)
+    call dudxyz(g23%x, v%x, coef%metrics%drdz, coef%metrics%dsdz, &
+         coef%metrics%dtdz, coef)
 
-    call dudxyz(g31%x, w%x, coef%drdx, coef%dsdx, coef%dtdx, coef)
-    call dudxyz(g32%x, w%x, coef%drdy, coef%dsdy, coef%dtdy, coef)
-    call dudxyz(g33%x, w%x, coef%drdz, coef%dsdz, coef%dtdz, coef)
+    call dudxyz(g31%x, w%x, coef%metrics%drdx, coef%metrics%dsdx, &
+         coef%metrics%dtdx, coef)
+    call dudxyz(g32%x, w%x, coef%metrics%drdy, coef%metrics%dsdy, &
+         coef%metrics%dtdy, coef)
+    call dudxyz(g33%x, w%x, coef%metrics%drdz, coef%metrics%dsdz, &
+         coef%metrics%dtdz, coef)
 
     call coef%gs_h%op(g11, GS_OP_ADD)
     call coef%gs_h%op(g12, GS_OP_ADD)

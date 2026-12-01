@@ -326,9 +326,12 @@ contains
 
     ! Gradient of viscosity * 2
     !call opgrad(ta1%x, ta2%x, ta3%x, mu%x, c_Xh)
-    call dudxyz(ta1%x_d, mu%x_d, c_Xh%drdx_d, c_Xh%dsdx_d, c_Xh%dtdx_d, c_Xh)
-    call dudxyz(ta2%x_d, mu%x_d, c_Xh%drdy_d, c_Xh%dsdy_d, c_Xh%dtdy_d, c_Xh)
-    call dudxyz(ta3%x_d, mu%x_d, c_Xh%drdz_d, c_Xh%dsdz_d, c_Xh%dtdz_d, c_Xh)
+    call dudxyz(ta1%x_d, mu%x_d, c_Xh%metrics%drdx_d, c_Xh%metrics%dsdx_d, &
+         c_Xh%metrics%dtdx_d, c_Xh)
+    call dudxyz(ta2%x_d, mu%x_d, c_Xh%metrics%drdy_d, c_Xh%metrics%dsdy_d, &
+         c_Xh%metrics%dtdy_d, c_Xh)
+    call dudxyz(ta3%x_d, mu%x_d, c_Xh%metrics%drdz_d, c_Xh%metrics%dsdz_d, &
+         c_Xh%metrics%dtdz_d, c_Xh)
 
 #ifdef HAVE_HIP
     call pnpn_prs_stress_res_part1_hip(ta1%x_d, ta2%x_d, ta3%x_d, &
@@ -363,9 +366,12 @@ contains
     call device_opcolv(ta1%x_d, ta2%x_d, ta3%x_d, c_Xh%Binv_d, gdim, n)
 
     ! Compute the components of the divergence of the rhs
-    call cdtp(wa1%x, ta1%x, c_Xh%drdx, c_Xh%dsdx, c_Xh%dtdx, c_Xh)
-    call cdtp(wa2%x, ta2%x, c_Xh%drdy, c_Xh%dsdy, c_Xh%dtdy, c_Xh)
-    call cdtp(wa3%x, ta3%x, c_Xh%drdz, c_Xh%dsdz, c_Xh%dtdz, c_Xh)
+    call cdtp(wa1%x, ta1%x, c_Xh%metrics%drdx, c_Xh%metrics%dsdx, &
+         c_Xh%metrics%dtdx, c_Xh)
+    call cdtp(wa2%x, ta2%x, c_Xh%metrics%drdy, c_Xh%metrics%dsdy, &
+         c_Xh%metrics%dtdy, c_Xh)
+    call cdtp(wa3%x, ta3%x, c_Xh%metrics%drdz, c_Xh%metrics%dsdz, &
+         c_Xh%metrics%dtdz, c_Xh)
 
     ! The laplacian of the pressure
     call Ax%compute(p_res%x, p%x, c_Xh, p%msh, p%Xh)
